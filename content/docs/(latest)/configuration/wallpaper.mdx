@@ -48,9 +48,15 @@ Right-click the empty desktop for Displays…, Wallpaper…, Settings, and switc
 
 Add an exam or deadline in **Settings → Countdown**, and edit one with **Edit**. The desktop shows the next one, with its date and time and arrows for the others. UmmItOS sends a notice a day, an hour and ten minutes before it starts.
 
+An item can also have a **Venue**, shown beside its time on the card and in the notice. **Export** writes every item to `ummitos-countdown.ics` (an iCalendar file) in your Downloads folder, and **Import** reads that file back.
+
 ## Claude Code usage card
 
 The card shows your 5-hour and weekly limits. It is off until you switch it on, in **Settings → Misc** or the desktop right-click menu. It reads Claude Code's own status line. It makes no requests of its own, never runs `claude`, does not read your token and does not poll. The numbers change when Claude Code replies to you. A custom status line hides some of Claude Code's footer hints, and a status line you already have is left as it is.
+
+## Antigravity usage card
+
+The card shows the 5-hour and weekly limits of each Antigravity model group. It is off until you switch it on, in **Settings → Misc** or the desktop right-click menu. Unlike the Claude Code card, it asks Google: while it is on and the screen is unlocked, it runs `agy usage` every 5 minutes. If Antigravity is not installed or not signed in, the card says so.
 
 ## DeepSeek balance card
 

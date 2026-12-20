@@ -39,6 +39,14 @@ $V/vm.sh log          # follow the VM serial console
 $V/vm.sh down
 ```
 
+## Skills for contributors
+
+The repository has three skills for Claude Code:
+
+- `/sync-config` copies the files of `configs/quickshell` that differ into `~/.config/quickshell/ummitos` after a backup, restarts the shell and reads its log.
+- `/archinstall-test` tests the archinstall install path (standard and full encryption) in the VM, and checks that NvChad is wired in.
+- `/iso-test` builds the live ISO from the current commit and tests the image, the BIOS and UEFI boot and a live session.
+
 ## Language servers for Claude Code
 
 Run `.claude/lsp/setup.sh` from a clone, with Claude Code installed. It installs the QML and Bash language servers the Claude Code LSP tool needs, then run `/reload-plugins` in Claude Code.

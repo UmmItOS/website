@@ -72,6 +72,8 @@ bind("Shell", "ALT + Alt_R", hl.dsp.global("quickshell:switcherCommit"), "Releas
     { release = true, transparent = true })
 ```
 
+v1.14.0 adds the `ripgrep` and `fcitx5-table-extra` packages and makes Neovim with NvChad the default editor. An existing install keeps what it has. Install the packages with `paru -S ripgrep fcitx5-table-extra`. To try NvChad, move your own `~/.config/nvim` aside, copy `configs/nvim` from the repository there, and start `nvim`, which downloads the plugins on its first launch. The new one window per workspace default only reaches you if your `windowrules.lua` is current (see [Meetings and windows](/docs/configuration/meetings)).
+
 An install made before v1.6.0 also needs two small changes:
 
 - Copy the scripts again with `doctor.sh --fix scripts` (or press `Super + H`, then click **Update ~/script** if it appears).
