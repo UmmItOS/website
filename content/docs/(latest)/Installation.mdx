@@ -25,9 +25,9 @@ archinstall --config-url https://raw.githubusercontent.com/UmmItOS/UmmItOS/maste
 
 This opens guided archinstall with the UmmItOS config: GRUB as the bootloader, NetworkManager, PipeWire, the `linux` kernel, and `git`, `base-devel` and `curl`. You pick the disk, user, passwords and time zone in the archinstall menu. Encrypting the root partition there is archinstall's standard option, and `/boot` stays readable.
 
-For full disk encryption including `/boot`, run `install/archinstall/install.sh` from a clone instead and choose **2) Full encryption**. It is UEFI only. It wipes the disk you pick, after you retype its name to confirm. GRUB asks for the passphrase at boot, and the initramfs asks again.
+For full disk encryption including `/boot`, run `install/archinstall/install.sh` from a clone instead and choose **2) Full encryption**. It is UEFI only. It shows step counts and progress, and wipes the disk you pick, after you retype its name to confirm. GRUB asks for the passphrase at boot, and the initramfs asks again.
 
-Either way, at the first boot `ummitos-first-boot` clones the newest release into `~/UmmItOS`, runs `install-menu.sh` unattended, then reboots. If it fails, a notice above the login prompt points to the log at `/var/log/ummitos-first-boot.log`, and `sudo systemctl start ummitos-first-boot` tries again.
+Either way, at the first boot `ummitos-first-boot` clones the newest release into `~/UmmItOS`, runs `install-menu.sh` unattended, then reboots. Its progress streams to tty1, and the Wi-Fi network from the install session is carried over. If it fails, a notice above the login prompt points to the log at `/var/log/ummitos-first-boot.log`, and `sudo systemctl start ummitos-first-boot` tries again.
 
 ## Install
 
@@ -45,7 +45,7 @@ cd UmmItOS
 2. **GPU packages**: installs the AMD GPU packages when an AMD card is present.
 3. **Laptop packages**: installs laptop tools when a battery is detected.
 4. **oh-my-zsh**: sets up the Zsh framework.
-5. **Dotfiles**: copies the configs into `~/.config`, and offers to copy `brave-flags.conf` for hardware video encoding. It asks before it replaces an existing file.
+5. **Dotfiles**: copies the configs into `~/.config`, copies the Neovim config (NvChad) and downloads its plugins once, so the first `nvim` launch needs no download, and offers to copy `brave-flags.conf` for hardware video encoding. It asks before it replaces an existing file.
 6. **Login screen**: installs `greetd` with the UmmItOS login screen and, if you agree, makes it the login manager in place of GDM, sddm, ly, or another login manager. The old one stays installed, so you can go back. If `greetd` cannot be enabled, the installer tries to enable the old one again.
 
 <Callout type="info">The repository also has `setup.sh`. It offers to install `git` and `paru` if they are missing, makes a shallow clone of the repository with its submodules, then offers to run `install-menu.sh`.</Callout>

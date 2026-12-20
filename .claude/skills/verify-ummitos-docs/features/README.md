@@ -9,6 +9,7 @@ This directory is the maintained source for verifying the user-facing behavior o
 - Network is required: `api.github.com` (Changelog data, repo card), `api.iconify.design` (icons), `youtube.com` (homepage video). If one is unreachable, report the unmet precondition.
 - There is no seed data and no state to restore. The site is read-only.
 - Never drive an instance this run did not start (`.verify/run/server.pid` and `port` identify it).
+- A Chromium-family browser must be on PATH: `chromium`, `chromium-browser`, `google-chrome-stable` or `brave` (set `CHROME` to pick another). Brave's `--dump-dom` often hangs, so `capture.sh` gives up after 60 s with `capture failed`. For static evidence under Brave use `drive.mjs` (`dom|name`, `count|css`, `shot|name`).
 - Release content changes daily, so assert patterns, never a literal version or date.
 
 ## Driving conventions
@@ -40,7 +41,7 @@ Each feature file starts with an H1 title and one paragraph describing the user-
 - [SEO and link previews](./seo.md) covers each page's title and description, the og and twitter tags, canonical links, the sitemap, robots.txt and the 1200x630 card images.
 - [Search](./search.md) covers opening search by button and by `/` (not Ctrl+K), matching, opening a result, the empty state, and closing.
 
-## Proof status (build `b5d5777`, 2026-11-29 UTC; created at `bae0d23`)
+## Proof status (build `9d971f2+dirty`, 2026-12-20 UTC; created at `bae0d23`)
 
 | Feature | Journeys run | Result |
 |---|---|---|
@@ -48,8 +49,8 @@ Each feature file starts with an H1 title and one paragraph describing the user-
 | Docs navigation | `nav-installation`, `nav-versions`, `nav-version-missing`, `nav-latest-changes` | pass |
 | Homepage | `home-hero`, `home-static` (link counts, build time format) | pass |
 | Embedded media | `media-desktop-shell`, `media-still`, `media-scroll`, `media-overview`, `media-frozen`, `media-check.sh` | pass |
-| SEO and link previews | `seo-check.mjs` (25 pages, 25 cards), and a run with a 263-character description, which it failed | pass |
+| SEO and link previews | `seo-check.mjs` (27 pages, 27 cards), and a run with a 263-character description, which it failed | pass |
 | Search | `search-hotkey` (with a wait after Escape), `search-keys` (Ctrl+K) | pass |
 | Search | `search-match`, `search-open2` (Enter), `search-empty` | pass |
 
-Not driven: the Changelog fallback (needs an offline build), the table of contents, the player's touch overlay (`DRIVE_TOUCH=1`), the search arrow-key selection, and the cap on search results. Read from the source but not run, so not recorded as fact: how many rows a query can return.
+Not driven: the Changelog fallback (needs an offline build), the version badge fallback (needs a build made while GitHub is unreachable), the table of contents, the search arrow-key selection, and the homepage's mobile search button (below 768px). Driven for the first time on 2026-12-20: the player's touch overlay (`DRIVE_TOUCH=1`, passes) and the search result cap (60 rows, counted with the query `install`).

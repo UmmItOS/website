@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Drive the verification instance in headless Chromium over the DevTools protocol.
-// No dependencies: needs Node 22+ (global WebSocket/fetch) and `chromium` on PATH.
+// No dependencies: needs Node 22+ (global WebSocket/fetch) and a Chromium-family browser on PATH
+// (chromium, chromium-browser, google-chrome-stable or brave; set CHROME to pick another).
 //
 // Usage: drive.mjs <label> <step> [<step> ...]
 //   A step is  name|arg|arg  (quote it; | separates the arguments).
@@ -28,7 +29,7 @@
 // Every step result is appended to <evidence>/<label>.steps.txt (the transcript).
 // The browser is a child of this process and is stopped when it ends.
 
-import { spawn, execFileSync } from 'node:child_process';
+import { spawn, spawnSync, execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdirSync, existsSync, appendFileSync, rmSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -58,7 +59,9 @@ const log = (line) => { console.log(line); appendFileSync(transcript, line + '\n
 const profile = resolve('.verify/run/chrome-profile-drive');
 mkdirSync(profile, { recursive: true });
 rmSync(join(profile, 'DevToolsActivePort'), { force: true });
-const chrome = spawn('chromium', [
+const browser = process.env.CHROME ?? ['chromium', 'chromium-browser', 'google-chrome-stable', 'brave'].find((b) => spawnSync('which', [b], { stdio: 'ignore' }).status === 0);
+if (!browser) { console.error('no Chromium-family browser on PATH (chromium, chromium-browser, google-chrome-stable, brave); set CHROME'); process.exit(1); }
+const chrome = spawn(browser, [
   '--headless', '--disable-gpu', '--hide-scrollbars', '--window-size=1500,1000',
   ...(process.env.DRIVE_TOUCH ? [] : ['--blink-settings=primaryHoverType=2,availableHoverTypes=2,primaryPointerType=4,availablePointerTypes=4']),
   '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank',

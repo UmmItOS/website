@@ -5,7 +5,7 @@ description: "The packages UmmItOS installs by default, grouped by role, with th
 
 ## Overview
 
-UmmItOS installs these packages by default. The full list lives in [`install/packages_main`](https://github.com/UmmItOS/UmmItOS/blob/v1.9.1/install/packages_main); the tables here summarise it.
+UmmItOS installs these packages by default. The full list lives in [`install/packages_main`](https://github.com/UmmItOS/UmmItOS/blob/v1.14.0/install/packages_main); the tables here summarise it.
 
 <Callout type="info">**As of v1.0.0-rc1**, a custom [Quickshell](https://quickshell.org/) desktop shell (QML) replaces the old Waybar + Rofi + Swaync + Wlogout + Swww + Hyprlock + Hyprshot stack. It now provides the bar, notifications, launcher, lock screen, wallpaper picker, screenshots and more. See [Desktop Shell](/docs/configuration/quickshell).</Callout>
 
@@ -28,8 +28,9 @@ UmmItOS installs these packages by default. The full list lives in [`install/pac
 | Prompt Theme           | Starship                        | Pacman          |
 | Directory Jumper       | zoxide                          | Pacman          |
 | Fuzzy Finder           | fzf                             | Pacman          |
+| Text Search            | ripgrep (live grep in Neovim)   | Pacman          |
 | System Information     | Fastfetch                       | Pacman          |
-| Text Editor            | Neovim                          | Pacman          |
+| Text Editor            | Neovim with NvChad (tokyodark theme) | Pacman/Git |
 | File Manager           | Yazi                            | Pacman          |
 
 ## Media & Utilities
@@ -55,7 +56,7 @@ UmmItOS installs these packages by default. The full list lives in [`install/pac
 | Sound Server           | PipeWire + WirePlumber          | Pacman          |
 | Network                | NetworkManager                  | Pacman          |
 | Bluetooth              | BlueZ                           | Pacman          |
-| Input Method           | fcitx5                          | Pacman          |
+| Input Method           | fcitx5 + fcitx5-table-extra     | Pacman          |
 | Update checks          | pacman-contrib (`checkupdates`) | Pacman          |
 | AUR Helper             | paru                            | Git             |
 
