@@ -9,7 +9,7 @@ The Changelog page lists every tagged GitHub release of UmmItOS, newest first. E
 - `changelog-links` links each tag to its GitHub release page.
 - `changelog-expand` opens and closes the full notes of a release.
 - `changelog-frozen-link` reaches the page from a frozen version: frozen versions have no Changelog page or sidebar entry, and their Overview links to the latest one.
-- `changelog-fallback` shows a "view them on GitHub" message when no release data could be loaded.
+- `changelog-fallback` shows a "View them on GitHub" message when no release data could be loaded.
 
 ## How to get to it (user POV)
 
@@ -22,7 +22,7 @@ The Changelog page lists every tagged GitHub release of UmmItOS, newest first. E
 Preconditions:
 
 - `$S/doctor.sh` reports `DOCTOR: OK` and `api.github.com reachable`. The release data is fetched when the site is **built**, so a build made offline shows the fallback.
-- The repository has at least 20 releases (29 on 2026-11-29). The page reads at most 100.
+- The repository has at least 20 releases (35 on 2026-12-20). The page reads at most 100.
 
 - **Open the page.** Open `/docs/Changelog`. Run `goto|/docs/Changelog` then `waitfor|details|10000`. A timeline of releases renders.
 - **Count the releases.** Run `assert-count|details|>=|20` and `assert-count|a[href^="https://github.com/UmmItOS/UmmItOS/releases/tag/"]|>=|20`. Every release has an expand control and a release link.
@@ -61,5 +61,5 @@ Static evidence, no clicks needed: `$S/capture.sh /docs/Changelog changelog-stat
 - `section span.rounded-full` matches the empty timeline **dot** first, not the badge. Use `span[class*="px-2.5"]`.
 - Versions, dates and counts change with every release. Assert `>=` counts and `~v[0-9]+\.[0-9]+\.[0-9]+` patterns, never a literal tag. The badge is on whichever release is newest.
 - A release with an empty body has no expand control, so the number of `details` can be below the number of tags. Today every release has notes.
-- The page shows what the **build** fetched. A release published after the build does not appear until a rebuild (`launch.sh --rebuild`), and in production the page revalidates hourly.
+- The page shows what the **build** fetched. A release published after the build does not appear until a rebuild (`launch.sh --rebuild`), and production is a static build with no revalidation, so the page changes only when a deploy rebuilds it.
 - Unauthenticated GitHub allows 60 requests an hour. Repeated rebuilds can exhaust it and produce the fallback; `doctor.sh` prints the remaining count.

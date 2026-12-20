@@ -7,7 +7,7 @@ The homepage introduces UmmItOS: a hero with the current release version and "Si
 - `home-hero` shows the headline "Built for power users" and the "Since 2023" badge.
 - `home-version` shows the latest GitHub release in the hero badge.
 - `home-built` shows a "Last built" timestamp at the top right.
-- `home-align` keeps the header search button on the right edge of the page content, including on windows wider than the 1400px column.
+- `home-align` keeps the header search button, and the footer's content, on the same left and right edges as the page content, including on windows wider than the 1400px column.
 - `home-install` shows the one-command install using the `HEAD/setup.sh` URL.
 - `home-video` shows a poster with a play button, and loads the YouTube player only after a click.
 - `home-docs-cta` opens the docs from the `Read Documentation` button.
@@ -29,11 +29,11 @@ Preconditions:
 - **Read the hero.** Run `assert-text|h1|Built for power users` and `assert-text|main|Since 2023`. The headline and the badge are present.
 - **Read the version.** Run `"assert-text|span.text-green-400|$latest"`. The badge shows the same tag as the independent `gh api` read.
 - **Read the build time.** Run `assert-text|main > div:first-child|Last built`. The top-right line is present.
-- **Check the alignment.** Run `viewport|2560|900`, then `assert-js|(()=>{const e=document.querySelector('main > div'),x=e.getBoundingClientRect().right-parseFloat(getComputedStyle(e).paddingRight),b=[...document.querySelectorAll('button[data-search-full]')].find(n=>n.getClientRects().length);return Math.abs(b.getBoundingClientRect().right-x)<1})()`. The search button ends where the content ends.
+- **Check the alignment.** Run `viewport|2560|900`, then `assert-js|(()=>{const e=document.querySelector('main > div'),x=e.getBoundingClientRect().right-parseFloat(getComputedStyle(e).paddingRight),b=[...document.querySelectorAll('button[data-search-full]')].find(n=>n.getClientRects().length);return Math.abs(b.getBoundingClientRect().right-x)<1})()`. The search button ends where the content ends. For the footer, run `assert-js|(()=>{const c=(el)=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return [r.left+parseFloat(s.paddingLeft),r.right-parseFloat(s.paddingRight)]},a=c(document.querySelector('main > div')),f=c(document.querySelector('footer > div'));return Math.abs(a[0]-f[0])<1&&Math.abs(a[1]-f[1])<1})()` at the same width. The page has two `button[data-search-full]`: the desktop one (`md:inline-flex`) and a mobile one (`md:hidden`). Below 768px, `click|button[data-search-full]` hits the hidden first one and fails.
 - **Read the install command.** Run `assert-text|main|UmmItOS/HEAD/setup.sh`. The one-command install uses the `HEAD` URL.
 - **Check the video before play.** Run `assert-count|button[aria-label^="Play"]|==|1` and `assert-count|iframe[src^="https://www.youtube.com/embed/"]|==|0`. A play button is shown and no player is loaded yet.
 - **Play the video.** Run `click|button[aria-label^="Play"]`, `waitfor|iframe[src^="https://www.youtube.com/embed/"]|5000`, then `shot|video-loaded`. The player iframe replaces the poster.
-- **Read the links.** Run `$S/capture.sh / home-static --no-shot`: the DOM has `href="/docs"` twice (`Read Documentation`, `Browse Docs`), `/docs/Installation` three times, and one each of `/docs/configuration`, `/docs/configuration/keybindings`, `/docs/Packages` and `https://docs.ummit.dev`.
+- **Read the links.** Run `$S/capture.sh / home-static --no-shot`: the DOM has `href="/docs"` twice (`Read Documentation`, `Browse Docs`), `/docs/Installation` three times, and one each of `/docs/configuration`, `/docs/configuration/keybindings`, `/docs/Packages` and `https://docs.ummit.dev`. Under Brave `capture.sh` can hang. Read the same counts with `drive.mjs` and `count|a[href="/docs"]` and so on (2, 3, 1, 1, 1 and 1 on 2026-12-20).
 - **Enter the docs.** Run `goto|/`, `click-text|a[href="/docs"]|Read Documentation`, `assert-url|/docs`, `waitfor|#nd-sidebar|8000`, then `shot|after-cta`. The reader lands in the docs shell.
 
 The whole journey, as it was run:
@@ -66,8 +66,8 @@ Format of the timestamp, which the DOM splits with a comment node: `$S/capture.s
 
 - Two links point at `/docs`. `click|a[href="/docs"]` takes the first in the page, so use `click-text` with `Read Documentation` for the hero button.
 - The version also appears in the terminal preview (`UmmItOS v…`). `span.text-green-400` targets the hero badge only.
-- The version is fetched at build time in the homepage frontmatter (`src/lib/version.ts` via `src/pages/index.astro`), so it stays at what the build fetched until the next build; production likewise only refreshes on rebuild and deploy. In this isolated build it stays until `launch.sh --rebuild`. A mismatch is stale data first, not a bug.
-- When the GitHub request fails or is rate limited, the badge silently shows the fallback `v0.7.0`, not an older tag. A `v0.7.0` badge means the version lookup failed.
+- The version is fetched at build time in the homepage frontmatter (`src/lib/version.ts` via `src/pages/index.astro`) from GitHub's `/releases/latest`, so it stays at what the build fetched until the next build; production likewise only refreshes on rebuild and deploy. In this isolated build it stays until `launch.sh --rebuild`. A mismatch is stale data first, not a bug.
+- When the GitHub request fails or is rate limited, `version.ts` falls back to the `(latest)` title in `content/docs/(latest)/meta.json` (`v1.14.0` on 2026-12-20), and only if that cannot be read to `v0.7.0`. So the `$latest` assertion can pass on the docs version even when the lookup failed, and it cannot tell the two apart whenever GitHub's latest tag equals the docs title. A `v0.7.0` badge means both failed. The fallback is not driven.
 - `Last built` is the time of the isolated build, fixed in the homepage frontmatter when the build runs (`src/pages/index.astro`), and it is not production's time. The two spans sit in the first `div` of the inner `main` (`main > div:first-child` resolves there). The DOM text is `Last built <!-- -->2026-…`, with a comment node, so assert `Last built` and the timestamp separately.
 - The video thumbnail comes from `img.youtube.com`. Offline, the poster is empty but the play button and iframe logic still work.
 - Astro's dev toolbar shows only in development; this skill runs the production build.

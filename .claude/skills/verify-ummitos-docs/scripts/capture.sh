@@ -33,14 +33,17 @@ port=$(cat .verify/run/port)
 out=.verify/evidence/$(cat .verify/run/run-id)
 mkdir -p "$out"
 url="http://127.0.0.1:$port$path"
+browser=${CHROME:-$(command -v chromium chromium-browser google-chrome-stable brave | head -1)}
+[[ -n $browser ]] || { echo "no Chromium-family browser on PATH (chromium, chromium-browser, google-chrome-stable, brave); set CHROME" >&2; exit 1; }
 common=(--headless --disable-gpu --hide-scrollbars "--user-data-dir=$PWD/.verify/run/chrome-profile" "--virtual-time-budget=$budget")
 
 if (( dom )); then
-  chromium "${common[@]}" --dump-dom "$url" > "$out/$label.dom.html" 2>/dev/null
+  timeout 60 "$browser" "${common[@]}" --dump-dom "$url" > "$out/$label.dom.html" 2>/dev/null || true
+  [[ -s $out/$label.dom.html ]] || { echo "capture failed: no DOM from $browser in 60 s (Brave hangs here; use drive.mjs with the dom and shot steps)" >&2; exit 1; }
   echo "$out/$label.dom.html"
 fi
 if (( shot )); then
-  chromium "${common[@]}" "--window-size=${size/x/,}" "--screenshot=$PWD/$out/$label.png" "$url" > /dev/null 2>&1
+  timeout 60 "$browser" "${common[@]}" "--window-size=${size/x/,}" "--screenshot=$PWD/$out/$label.png" "$url" > /dev/null 2>&1
   echo "$out/$label.png"
 fi
 printf '%s\t%s\t%s\t%s\n' "$label" "$path" "$(date -u +%FT%TZ)" "$(cat .verify/run/build-rev)" >> "$out/INDEX.tsv"
