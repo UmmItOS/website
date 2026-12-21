@@ -1,6 +1,6 @@
 import { createPress, recommendedPreset } from '@fumapress/astro/config';
 import { docsSource } from './src/lib/source';
-import { OG_COMMON, SITE_NAME, SITE_URL, isFrozen, latestEquivalent, ogImageFor, searchTitle } from './src/lib/seo';
+import { AUTHOR, OG_COMMON, SITE_NAME, isFrozen, latestEquivalent, ogImageFor, searchTitle } from './src/lib/seo';
 import { getVersionChanges } from './src/lib/version-changes';
 import { markVersionChanges } from './src/lib/version-change-marks';
 import type { HeadTag, Plugin } from '@fumapress/core';
@@ -24,14 +24,6 @@ const FONT_LINKS: HeadTag[] = [
 
 // Managed slugs carry the `docs` base; the seo helpers expect slugs without it.
 const seoSlugs = (slugs: readonly string[]) => (slugs[0] === 'docs' ? slugs.slice(1) : slugs);
-
-// The home page route renders its sitemap loc with a trailing slash; the entry below keeps the bare origin.
-const homeSitemap = {
-  name: 'site:home-sitemap',
-  transformPage(_data: unknown, env: { route?: unknown; path?: string }) {
-    if (env.route && env.path === '/') return { sitemap: false as const };
-  },
-};
 
 function DocsFooter({ githubUrl }: { githubUrl?: string }) {
   return (
@@ -77,7 +69,12 @@ function DocsFooter({ githubUrl }: { githubUrl?: string }) {
           AGPL-3.0
         </a>
         <span className="h-1 w-1 rounded-full bg-fd-muted-foreground/40" />
-        <span>© {new Date().getFullYear()} UmmIt Kin</span>
+        <span>
+          © {new Date().getFullYear()}{' '}
+          <a href={AUTHOR.url} target="_blank" rel="noopener noreferrer me" className="hover:text-fd-foreground transition-colors">
+            {AUTHOR.name}
+          </a>
+        </span>
       </div>
     </footer>
   );
@@ -99,14 +96,13 @@ const docsFooterPlugin = {
   },
 } as Plugin<any, any>;
 
-export const app = createPress(docsSource).plugins(homeSitemap, docsFooterPlugin);
+export const app = createPress(docsSource).plugins(docsFooterPlugin);
 
 export default app.config({
   preset: recommendedPreset({
     ogImage: false,
     robots: { rules: [{ userAgent: '*', allow: '/', disallow: '/api/' }] },
     sitemap: {
-      additionalEntries: [{ loc: SITE_URL }],
       async getEntry(page) {
         if (isFrozen(seoSlugs(page.slugs))) return undefined;
         const [lastmod, alternates] = await Promise.all([

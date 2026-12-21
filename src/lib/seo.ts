@@ -8,6 +8,24 @@ export const HOME_TITLE = 'UmmItOS | Arch Linux + Hyprland desktop with Quickshe
 export const HOME_DESCRIPTION =
   "Hong Kong's first Linux distribution. An Arch Linux and Hyprland desktop with its own Quickshell bar, launcher, lock screen and settings.";
 
+export const AUTHOR = {
+  name: 'UmmItKin',
+  alternateName: ['Leon LAM', 'UmmIt Kin', 'UmmIt'],
+  url: 'https://ummit.dev/',
+} as const;
+
+export const HOME_JSON_LD = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: SITE_NAME,
+  url: `${SITE_URL}/`,
+  description: HOME_DESCRIPTION,
+  author: {
+    '@type': 'Person',
+    ...AUTHOR,
+  },
+} as const;
+
 // A page's openGraph replaces the site-wide one, so every page repeats these.
 export const OG_COMMON = { siteName: SITE_NAME, locale: 'en_US' } as const;
 

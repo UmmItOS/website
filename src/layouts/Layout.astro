@@ -61,6 +61,7 @@ const ogImageUrl = ogImage ? new URL(ogImage, siteUrl).href : undefined;
       href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap"
       rel="stylesheet"
     />
+    <slot name="head" />
   </head>
   <body class="flex flex-col min-h-screen [--fd-layout-width:1400px]">
     <header class="sticky top-0 z-40 border-b bg-fd-background/80 backdrop-blur-lg">

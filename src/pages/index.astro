@@ -3,7 +3,7 @@ import Layout from '@/layouts/Layout.astro';
 import Icon from '@/components/Icon.astro';
 import { YouTubePlayer } from '@/components/youtube-player';
 import { getVersion } from '@/lib/version';
-import { HOME_DESCRIPTION, HOME_OG, HOME_TITLE } from '@/lib/seo';
+import { AUTHOR, HOME_DESCRIPTION, HOME_JSON_LD, HOME_OG, HOME_TITLE } from '@/lib/seo';
 
 const version = await getVersion();
 
@@ -99,6 +99,12 @@ const ratings = [0.2, 0.35, 0.5, 0.65, 0.8, 1];
   ogImageHeight={630}
   ogImageAlt="UmmItOS: an Arch Linux and Hyprland desktop"
 >
+  <script
+    slot="head"
+    type="application/ld+json"
+    is:inline
+    set:html={JSON.stringify(HOME_JSON_LD).replace(/</g, '\\u003c')}
+  />
   <main class="flex flex-1 flex-col bg-fd-background text-fd-foreground overflow-x-clip">
     <div class="mx-auto w-full max-w-[var(--fd-layout-width)] px-4 pt-3 text-right text-xs text-fd-muted-foreground/60">
       Last built {buildTime}
@@ -358,7 +364,12 @@ const ratings = [0.2, 0.35, 0.5, 0.65, 0.8, 1];
     <footer class="py-10 border-t border-fd-border">
       <div class="mx-auto w-full max-w-[var(--fd-layout-width)] px-4 flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-fd-muted-foreground">
         <div class="flex items-center gap-3">
-          <span>© {year} UmmIt Kin</span>
+          <span>
+            © {year}{' '}
+            <a href={AUTHOR.url} target="_blank" rel="noopener noreferrer me" class="hover:text-fd-foreground transition-colors">
+              {AUTHOR.name}
+            </a>
+          </span>
           <span class="w-1 h-1 rounded-full bg-fd-muted-foreground/30"></span>
           <a href="https://github.com/UmmItOS/UmmItOS/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" class="hover:text-fd-foreground transition-colors">
             AGPL-3.0
