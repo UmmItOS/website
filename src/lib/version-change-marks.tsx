@@ -3,10 +3,10 @@ import { Fragment, type ReactNode } from 'react';
 import type { ChangeStatus, VersionChanges } from '@/lib/version-changes';
 
 const STATUS = {
-  updated: { label: 'Updated', rank: 1, pill: 'bg-violet-500/15 text-violet-300 ring-violet-400/30', dot: 'bg-violet-400' },
-  added: { label: 'Added', rank: 2, pill: 'bg-emerald-500/15 text-emerald-300 ring-emerald-400/30', dot: 'bg-emerald-400' },
-  removed: { label: 'Removed', rank: 3, pill: 'bg-rose-500/15 text-rose-300 ring-rose-400/30', dot: 'bg-rose-400' },
-} satisfies Record<ChangeStatus, { label: string; rank: number; pill: string; dot: string }>;
+  updated: { label: 'Updated', rank: 1, dot: 'bg-violet-400' },
+  added: { label: 'Added', rank: 2, dot: 'bg-emerald-400' },
+  removed: { label: 'Removed', rank: 3, dot: 'bg-rose-400' },
+} satisfies Record<ChangeStatus, { label: string; rank: number; dot: string }>;
 
 type Mark = ChangeStatus | undefined;
 type Marked<T> = [node: T, mark: Mark];
@@ -14,28 +14,16 @@ type Marked<T> = [node: T, mark: Mark];
 const worst = (a: Mark, b: Mark): Mark => (!a || (b && STATUS[b].rank > STATUS[a].rank) ? b : a);
 
 // The breadcrumb, page footer and mobile TOC header also print tree names, so marks show only in the sidebars.
-function withPill(name: ReactNode, status: ChangeStatus): ReactNode {
-  const { label, pill, dot } = STATUS[status];
-  return (
-    <span key="latest-change" className="flex min-w-0 flex-1 items-center gap-2 pr-1.5">
-      <span className="min-w-0 flex-1">{name}</span>
-      <span
-        data-latest-change={status}
-        className={`hidden shrink-0 items-center gap-1 rounded-full px-1.5 text-[10px] leading-4 font-medium ring-1 ring-inset in-[#nd-sidebar]:inline-flex in-[#nd-sidebar-mobile]:inline-flex ${pill}`}
-      >
-        <span aria-hidden="true" className={`size-1.5 rounded-full ${dot}`} />
-        {label}
-      </span>
-    </span>
-  );
-}
-
-function withDot(name: ReactNode, status: ChangeStatus): ReactNode {
+function withDot(name: ReactNode, status: ChangeStatus, kind: 'latest-change' | 'latest-change-dot'): ReactNode {
   const { label, dot } = STATUS[status];
   return (
-    <Fragment key="latest-change-dot">
+    <Fragment key={kind}>
       {name}
-      <span data-latest-change-dot={status} className={`hidden size-1.5 shrink-0 rounded-full in-[#nd-sidebar]:inline-block in-[#nd-sidebar-mobile]:inline-block ${dot}`}>
+      <span
+        {...{ [`data-${kind}`]: status }}
+        title={`${label} in this version`}
+        className={`hidden size-1.5 shrink-0 rounded-full in-[#nd-sidebar]:inline-block in-[#nd-sidebar-mobile]:inline-block ${dot}`}
+      >
         <span className="sr-only">{label}</span>
       </span>
     </Fragment>
@@ -55,7 +43,7 @@ export function markVersionChanges(tree: Root, versions: VersionChanges[]): Root
 
   function markItem(item: Item): Marked<Item> {
     const status = byUrl.get(item.url);
-    return status ? [{ ...item, name: withPill(item.name, status) }, status] : [item, undefined];
+    return status ? [{ ...item, name: withDot(item.name, status, 'latest-change') }, status] : [item, undefined];
   }
 
   function markFolder(folder: Folder): Marked<Folder> {
@@ -65,7 +53,7 @@ export function markVersionChanges(tree: Root, versions: VersionChanges[]): Root
     const mark = worst(worst(indexMark, childMark), ownMark);
     if (!mark) return [folder, undefined];
     // A root folder is a version entry in the dropdown, not a folder in the sidebar.
-    return [{ ...folder, index, children, name: folder.root ? folder.name : withDot(folder.name, mark) }, mark];
+    return [{ ...folder, index, children, name: folder.root ? folder.name : withDot(folder.name, mark, 'latest-change-dot') }, mark];
   }
 
   function markList(nodes: Node[]): Marked<Node[]> {
@@ -79,7 +67,7 @@ export function markVersionChanges(tree: Root, versions: VersionChanges[]): Root
       total = worst(total, mark);
       if (node.type !== 'separator') section = worst(section, mark);
       else if (section) {
-        marked[i] = [{ ...node, name: withDot(node.name, section) }, undefined];
+        marked[i] = [{ ...node, name: withDot(node.name, section, 'latest-change-dot') }, undefined];
         section = undefined;
       }
     }

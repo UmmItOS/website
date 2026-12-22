@@ -1,8 +1,17 @@
-import Markdown from 'react-markdown';
+import Markdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { isShort, shortcutKeys } from '@/lib/inline-code';
 import { getReleases } from '@/lib/releases';
 
 const ACCENT = '#a78bfa';
+
+const markdown: Components = {
+  code({ children }) {
+    const keys = shortcutKeys(String(children));
+    if (keys) return <kbd className="keys">{keys.map((key, i) => [i ? ' + ' : '', <kbd key={key}>{key}</kbd>])}</kbd>;
+    return <code className={isShort(String(children)) ? 'whitespace-nowrap' : undefined}>{children}</code>;
+  },
+};
 
 function fmtDate(iso: string): string {
   return new Date(iso).toLocaleDateString('en-US', {
@@ -91,19 +100,19 @@ export async function Releases() {
 
             {summary && (
               <div className="mt-2 text-sm text-fd-muted-foreground [&_a]:text-[color:var(--accent)] [&_a]:underline" style={{ ['--accent' as string]: ACCENT }}>
-                <Markdown remarkPlugins={[remarkGfm]}>{summary}</Markdown>
+                <Markdown remarkPlugins={[remarkGfm]} components={markdown}>{summary}</Markdown>
               </div>
             )}
 
             {hasNotes && (
               <details className="group mt-2">
-                <summary className="inline-flex cursor-pointer select-none items-center gap-1 text-xs font-medium text-fd-muted-foreground transition-colors hover:text-fd-foreground">
+                <summary className="-ml-2 inline-flex cursor-pointer select-none items-center gap-1.5 rounded-md px-2 py-1.5 text-sm font-medium text-fd-muted-foreground transition-colors hover:text-fd-foreground">
                   <span className="transition-transform group-open:rotate-90">▸</span>
                   <span className="group-open:hidden">Show full notes</span>
                   <span className="hidden group-open:inline">Hide full notes</span>
                 </summary>
                 <div className="mt-3 rounded-xl bg-fd-muted/30 p-4 text-sm [&_a]:text-[color:var(--accent)] [&_a]:underline [&_h2]:mt-4 [&_h2]:text-base [&_h3]:mt-3 [&_h3]:text-sm [&_h3]:font-semibold [&_li]:my-0.5 [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-5" style={{ ['--accent' as string]: ACCENT }}>
-                  <Markdown remarkPlugins={[remarkGfm]}>{r.body}</Markdown>
+                  <Markdown remarkPlugins={[remarkGfm]} components={markdown}>{r.body}</Markdown>
                 </div>
               </details>
             )}

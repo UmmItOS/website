@@ -39,7 +39,7 @@ function DocsFooter({ githubUrl }: { githubUrl?: string }) {
           href={githubUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="group inline-flex items-center gap-2 text-sm font-medium text-fd-muted-foreground hover:text-fd-foreground transition-colors"
+          className="group inline-flex items-center gap-2 py-1.5 text-sm font-medium text-fd-muted-foreground hover:text-fd-foreground transition-colors"
         >
           Found an issue? Edit this page
           <svg
@@ -62,7 +62,7 @@ function DocsFooter({ githubUrl }: { githubUrl?: string }) {
         </a>
       )}
       <div className="flex items-center gap-2.5 text-xs text-fd-muted-foreground">
-        <a href="https://github.com/UmmItOS" target="_blank" rel="noopener noreferrer" className="hover:text-fd-foreground transition-colors">
+        <a href="https://github.com/UmmItOS" target="_blank" rel="noopener noreferrer" className="py-1.5 hover:text-fd-foreground transition-colors">
           GitHub
         </a>
         <span className="h-1 w-1 rounded-full bg-fd-muted-foreground/40" />
@@ -70,14 +70,14 @@ function DocsFooter({ githubUrl }: { githubUrl?: string }) {
           href="https://github.com/UmmItOS/UmmItOS/blob/main/LICENSE"
           target="_blank"
           rel="noopener noreferrer"
-          className="hover:text-fd-foreground transition-colors"
+          className="py-1.5 hover:text-fd-foreground transition-colors"
         >
           AGPL-3.0
         </a>
         <span className="h-1 w-1 rounded-full bg-fd-muted-foreground/40" />
         <span>
           © {new Date().getFullYear()}{' '}
-          <a href={AUTHOR.url} target="_blank" rel="noopener noreferrer me" className="hover:text-fd-foreground transition-colors">
+          <a href={AUTHOR.url} target="_blank" rel="noopener noreferrer me" className="py-1.5 hover:text-fd-foreground transition-colors">
             {AUTHOR.name}
           </a>
         </span>

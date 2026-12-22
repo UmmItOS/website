@@ -1,5 +1,5 @@
 
-import { useEffect, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useRef, useState } from 'react';
 
 type Clip = {
   playing: boolean;
@@ -124,10 +124,11 @@ export function Video({
                 if (video.current) video.current.currentTime = t;
                 setClip((c) => ({ ...c, time: t }));
               }}
-              className="h-1 min-w-0 flex-1 cursor-pointer accent-white"
+              className="seek min-w-0 flex-1 cursor-pointer"
+              style={{ '--played': `${clip.duration ? (clip.time / clip.duration) * 100 : 0}%` } as CSSProperties}
             />
             <span className="shrink-0 pr-2 tabular-nums">
-              {fmt(clip.time)} / {fmt(clip.duration)}
+              {clip.duration > 0 && `${fmt(clip.time)} / ${fmt(clip.duration)}`}
             </span>
           </div>
         </div>
