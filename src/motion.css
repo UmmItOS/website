@@ -1,0 +1,162 @@
+/* Motion for the docs pages. Longhands wherever there is a timeline, because the build folds it into the `animation` shorthand, which browsers reject. */
+
+/* The two bars at the top of the window. The search dialog (50) covers them. */
+#nd-docs-layout::after,
+:root[data-astro-transition-scope]::after {
+  position: fixed;
+  z-index: 49;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--color-fd-primary);
+  transform-origin: 0 0;
+  pointer-events: none;
+  content: '';
+}
+
+/* How far the page is read. */
+@keyframes read-bar {
+  to {
+    scale: 1;
+  }
+}
+#nd-docs-layout::after {
+  scale: 0 1;
+  transition: opacity 0.3s;
+}
+@supports (animation-timeline: scroll()) {
+  #nd-docs-layout::after {
+    animation-name: read-bar;
+    animation-timing-function: linear;
+    animation-fill-mode: both;
+    animation-timeline: scroll(root);
+  }
+}
+
+/* The next page is on its way. A script in press.config.tsx sets `data-loading`, and nothing shows for the first 150 ms. */
+:root[data-astro-transition-scope]::after {
+  scale: 0 1;
+  opacity: 0;
+  transition:
+    scale 0s 0.4s,
+    opacity 0.2s 0.15s;
+}
+:root[data-astro-transition-scope][data-loading]::after {
+  scale: 1;
+  opacity: 1;
+  transition:
+    scale 0s 0.15s,
+    opacity 0s 0.15s;
+}
+:root[data-loading] #nd-docs-layout::after {
+  opacity: 0;
+  transition: opacity 0s 0.15s;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Quick at first, then ever slower. When the page is there, `scale` holds for a moment and the transform takes the bar past the edge of the window. */
+  @keyframes load-done {
+    50%,
+    to {
+      transform: scaleX(20);
+    }
+  }
+  :root[data-astro-transition-scope]::after {
+    animation: load-done 0.4s ease-in;
+  }
+  :root[data-astro-transition-scope][data-loading]::after {
+    scale: 0.95 1;
+    transition:
+      scale 30s 0.15s cubic-bezier(0, 0.8, 0.1, 1),
+      opacity 0s 0.15s;
+    animation: none;
+  }
+
+  /* A fade between the homepage and the docs, which have this rule in their head too. Inside the docs Astro changes the page itself, under its own name. */
+  @view-transition {
+    navigation: auto;
+  }
+  :root:not([data-astro-transition]) {
+    view-transition-name: root;
+  }
+
+  /* A new page comes in. Astro has this attribute on for a moment after the swap, and never on the first load. */
+  #nd-page > * {
+    transition:
+      opacity 0.35s ease-out,
+      translate 0.35s ease-out;
+  }
+  #nd-page > h1 ~ * {
+    transition-delay: 0.04s;
+  }
+  #nd-page > .prose {
+    transition-delay: 0.08s;
+  }
+  :root[data-astro-transition]:not([data-loading]) #nd-page > * {
+    opacity: 0;
+    translate: 0 8px;
+    transition: none;
+  }
+
+  /* Cards and the links to the next page lift under the pointer. Two ids, because app.css comes later. */
+  #nd-docs-layout #nd-page a[data-card].block,
+  #nd-docs-layout #nd-page > div:last-child > a {
+    transition:
+      transform 0.2s ease-out,
+      background 0.2s,
+      color 0.2s;
+  }
+  #nd-docs-layout #nd-page a[data-card].block:hover,
+  #nd-docs-layout #nd-page > div:last-child > a:hover {
+    transform: translateY(-3px);
+  }
+
+  /* Release notes unfold. */
+  #nd-page details {
+    interpolate-size: allow-keywords;
+  }
+  #nd-page details::details-content {
+    block-size: 0;
+    overflow: clip;
+    opacity: 0;
+    transition:
+      block-size 0.3s ease-out,
+      opacity 0.3s ease-out,
+      content-visibility 0.3s allow-discrete;
+  }
+  #nd-page details[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    /* The line between two steps fills as it passes the middle of the window. */
+    @keyframes step-fill {
+      from {
+        background-size: 100% 0;
+      }
+    }
+    #nd-docs-layout #nd-page .prose ol > li:not(:last-child)::after {
+      background-image: linear-gradient(var(--color-fd-primary) 0 0);
+      background-repeat: no-repeat;
+      background-size: 100% 100%;
+      animation-name: step-fill;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view(60% 40%);
+    }
+
+    /* Pictures, clips and cards rise a little as they scroll in. */
+    @keyframes scroll-in {
+      from {
+        translate: 0 1.5rem;
+      }
+    }
+    #nd-page .prose :is(figure:not(.shiki), a[data-card].block) {
+      animation-name: scroll-in;
+      animation-timing-function: ease-out;
+      animation-fill-mode: backwards;
+      animation-timeline: view();
+      animation-range: entry;
+    }
+  }
+}

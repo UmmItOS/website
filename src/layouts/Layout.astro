@@ -32,6 +32,8 @@ const ogImageUrl = ogImage ? new URL(ogImage, siteUrl).href : undefined;
 
 <html lang="en" class="dark">
   <head>
+    {/* First and inline, because Chrome drops the fade to and from the docs when it styles the page before the stylesheet with this rule is there. */}
+    <style is:inline>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>

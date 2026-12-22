@@ -1,4 +1,5 @@
 @import '@fumapress/astro/css/default.css';
+@import './motion.css';
 
 @theme {
   --default-font-family: 'Inter', ui-sans-system, system-ui, sans-serif;

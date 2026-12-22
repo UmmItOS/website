@@ -20,6 +20,16 @@ const FONT_LINKS: HeadTag[] = [
       href: 'https://fonts.googleapis.com/css2?family=EB+Garamond&family=Inter:wght@100..900&family=JetBrains+Mono:wght@400..700&display=swap',
     },
   },
+  // Inline, because Chrome drops the fade when it styles a page before the stylesheet with this rule is there.
+  { tag: 'style', attrs: {}, children: '@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }' },
+  {
+    // CSS cannot see that Astro is fetching the next page. The swap clears the attribute; the rest are a hash link during a load, and Back to a page that was left while it loaded.
+    tag: 'script',
+    attrs: {},
+    children: `{const {dataset} = document.documentElement, done = () => delete dataset.loading;
+document.addEventListener('astro:before-preparation', (e) => { dataset.loading = ''; e.signal.addEventListener('abort', done); });
+addEventListener('pageshow', done);}`,
+  },
 ];
 
 // Managed slugs carry the `docs` base; the seo helpers expect slugs without it.
@@ -33,7 +43,7 @@ const plainContent = <T extends { content: string }>(item: T): T => ({
 
 function DocsFooter({ githubUrl }: { githubUrl?: string }) {
   return (
-    <footer className="mt-14 border-t border-fd-border/60 pt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <footer className="mt-6 border-t border-fd-border/60 pt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       {githubUrl && (
         <a
           href={githubUrl}
@@ -134,7 +144,7 @@ export default app.config({
     git: { user: 'UmmItOS', repo: 'website', branch: 'master' },
   },
   head({ page }) {
-    if (!page) return FONT_LINKS;
+    if (!page) return [...FONT_LINKS, { tag: 'title', children: `Page not found | ${SITE_NAME}` }];
     const slugs = seoSlugs(page.slugs);
     const title = searchTitle(page as unknown as Parameters<typeof searchTitle>[0]);
     const shared = `${title} | ${SITE_NAME}`;
