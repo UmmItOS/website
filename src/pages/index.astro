@@ -1,4 +1,5 @@
 ---
+import { Download, Keyboard, LayoutDashboard, Package } from 'lucide-react';
 import Layout from '@/layouts/Layout.astro';
 import Icon from '@/components/Icon.astro';
 import { Video } from '@/components/video';
@@ -65,10 +66,10 @@ const readout = [
 ];
 
 const quickLinks = [
-  { href: '/docs/Installation', title: 'Installation', description: 'Get UmmItOS up and running' },
-  { href: '/docs/configuration', title: 'Configuration', description: 'Customize your environment' },
-  { href: '/docs/configuration/keybindings', title: 'Keybindings', description: 'Master the shortcuts' },
-  { href: '/docs/Packages', title: 'Packages', description: 'Included software overview' },
+  { href: '/docs/Installation', Icon: Download, title: 'Installation', description: 'Get UmmItOS up and running' },
+  { href: '/docs/configuration', Icon: LayoutDashboard, title: 'Configuration', description: 'Customize your environment' },
+  { href: '/docs/configuration/keybindings', Icon: Keyboard, title: 'Keybindings', description: 'Master the shortcuts' },
+  { href: '/docs/Packages', Icon: Package, title: 'Packages', description: 'Included software overview' },
 ];
 ---
 
@@ -126,7 +127,7 @@ const quickLinks = [
           {shortcuts.map(({ clip, keys, name }, i) => (
             <>
               <input type="radio" name="shortcut" id={clip} checked={i === 0} class="sr-only" />
-              <label for={clip} class="cursor-pointer rounded-md text-center text-sm text-white/75 select-none">
+              <label for={clip} class="cursor-pointer rounded-md text-center text-sm text-white/90 select-none">
                 <span class="mb-2 flex justify-center gap-1">{keys.map((key) => <kbd>{key}</kbd>)}</span>
                 {name}
               </label>
@@ -171,7 +172,7 @@ const quickLinks = [
       </div>
     </section>
 
-    <section class="col py-14 md:py-20">
+    <section class="col py-14 md:py-20" style="--hue: #86efac">
       <h2 class="mb-10">One command installs it</h2>
       <div class="win flex flex-wrap items-center gap-4 p-4 font-mono md:p-5">
         <p class="min-w-0 flex-1 basis-60 text-sm wrap-anywhere lg:text-lg">
@@ -204,14 +205,14 @@ const quickLinks = [
           <p class="mb-6">
             It finds your GPU, knows when it runs on a laptop, and asks before it replaces your dotfiles.
           </p>
-          <a href="/docs/Installation" class="inline-block py-1.5 font-medium text-fd-primary underline-offset-4 hover:underline">
+          <a href="/docs/Installation" class="inline-block py-1.5 font-medium text-(--hue) underline-offset-4 hover:underline">
             Read the installation guide
           </a>
         </div>
       </div>
     </section>
 
-    <section class="col grid items-center gap-x-14 py-14 md:py-20 lg:grid-cols-[5fr_7fr]">
+    <section class="col grid items-center gap-x-14 py-14 md:py-20 lg:grid-cols-[5fr_7fr]" style="--hue: #67e8f9">
       <div>
         <h2 class="mb-4">See it in action</h2>
         <p class="mb-8 text-lg leading-relaxed text-fd-muted-foreground">
@@ -225,19 +226,15 @@ const quickLinks = [
 
     <section class="col py-14 md:py-20">
       <h2 class="mb-10">Explore the documentation</h2>
-      <ul class="divide-y divide-fd-border border-y border-fd-border">
-        {quickLinks.map(({ href, title, description }) => (
-          <li>
-            <a href={href} class="group flex items-center gap-x-6 py-5 transition-colors hover:text-fd-primary">
-              <span class="grid flex-1 gap-x-6 sm:grid-cols-[14rem_1fr]">
-                <span class="text-lg font-semibold">{title}</span>
-                <span class="self-center text-fd-muted-foreground">{description}</span>
-              </span>
-              <Icon name="mdi:arrow-right" size={20} class="shrink-0 transition-transform group-hover:translate-x-1" />
-            </a>
-          </li>
+      <div class="tiles">
+        {quickLinks.map(({ href, Icon: TileIcon, title, description }) => (
+          <a href={href} class="win tile">
+            <TileIcon size={28} color="var(--hue)" aria-hidden="true" />
+            <h3>{title}</h3>
+            <p class="text-white/85">{description}</p>
+          </a>
         ))}
-      </ul>
+      </div>
     </section>
 
     <footer class="border-t border-fd-border py-8">
@@ -278,7 +275,8 @@ const quickLinks = [
   }
 
   h1,
-  h2 {
+  h2,
+  .tile h3 {
     font-family: var(--font-eb-garamond);
     font-weight: 400;
     text-wrap: balance;
@@ -300,6 +298,7 @@ const quickLinks = [
     border: 3px solid #24273a;
     border-radius: 20px;
     background: var(--color-fd-card);
+    box-shadow: 0 3rem 9rem -3rem color-mix(in oklab, var(--hue) 45%, transparent);
   }
 
   .win:hover,
@@ -308,12 +307,69 @@ const quickLinks = [
     border-color: transparent;
     background:
       linear-gradient(var(--color-fd-card) 0 0) padding-box,
-      linear-gradient(45deg, #a594f9, #cdc1ff, #24273a, #8aadf4) border-box;
+      var(--active-border);
   }
 
   /* kitty is see-through on the desktop, so the wallpaper shows faintly here too. */
   .terminal {
-    background: linear-gradient(#0f0f1ae0 0 0), url('/harbour.avif') center / cover;
+    background: linear-gradient(#0f0f1ac7 0 0), url('/harbour.avif') center / cover;
+  }
+
+  /* Tiled as Hyprland does it: each window takes half of the space that is left. */
+  .tiles {
+    display: grid;
+    gap: 14px;
+  }
+
+  .tile {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: 12rem;
+    padding: 1.75rem;
+  }
+
+  .tile::before {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(transparent 35%, #0d0d16bf 85%),
+      radial-gradient(closest-side, var(--hue), transparent) 50% 24% / 180% 180% no-repeat,
+      url('/harbour.avif') 58% 80% / auto 230%;
+    background-blend-mode: normal, color, normal;
+    transition: scale 0.7s cubic-bezier(0.05, 0.9, 0.1, 1);
+    content: '';
+  }
+
+  .tile:hover::before {
+    scale: 1.08;
+  }
+
+  .tile h3 {
+    margin: 0.75rem 0 0.25rem;
+    font-size: 2rem;
+    line-height: 1.1;
+  }
+
+  @media (min-width: 64rem) {
+    .tiles {
+      grid-template: repeat(2, 15rem) / 2fr 1fr 1fr;
+    }
+
+    .tile:first-child {
+      grid-row: span 2;
+    }
+
+    .tile:nth-child(2) {
+      grid-column: span 2;
+    }
+
+    .tile:first-child h3 {
+      font-size: 3.25rem;
+    }
   }
 
   .screen {

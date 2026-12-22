@@ -20,15 +20,38 @@
   --color-fd-card: #141423;
   --color-fd-card-foreground: #e8e8f0;
   --color-fd-border: #a594f929;
-  --color-fd-primary: #a78bfa;
+  --color-fd-primary: var(--hue);
   --color-fd-primary-foreground: #141423;
   --color-fd-secondary: #1e192d;
   --color-fd-secondary-foreground: #e8e8f0;
   --color-fd-accent: #a594f924;
   --color-fd-accent-foreground: #ffffff;
-  --color-fd-ring: #a78bfa;
+  --color-fd-ring: var(--hue);
   --color-fd-overlay: #0003;
   --color-fd-info: #8aadf4;
+  --color-fd-success: #6bdf9a;
+  --color-fd-warning: #ffc46b;
+  --color-fd-error: #ff6b6b;
+  --hue: #a78bfa;
+  /* The border of the active window in Hyprland. */
+  --active-border: linear-gradient(45deg, #a594f9, #cdc1ff, #24273a, #8aadf4) border-box;
+}
+
+/* Each part of the docs has one of the four group colours of the UmmItOS fastfetch. A page takes it from its edit link, and a link from the page it opens. */
+:root:has(#nd-page > footer a:is([href*='/Prerequisites'], [href*='/Installation'], [href*='/Post-install'], [href*='/Updating'], [href*='/Packages'], [href*='/Security'], [href*='/Privacy'])),
+a:is([href*='/Prerequisites'], [href*='/Installation'], [href*='/Post-install'], [href*='/Updating'], [href*='/Packages'], [href*='/Security'], [href*='/Privacy']),
+:is(#nd-sidebar, #nd-sidebar-mobile) p {
+  --hue: #86efac;
+}
+:root:has(#nd-page > footer a[href*='/configuration/']),
+a[href*='/configuration'],
+:is(#nd-sidebar, #nd-sidebar-mobile) p ~ p {
+  --hue: #67e8f9;
+}
+:root:has(#nd-page > footer a[href*='/Development']),
+a[href*='/Development'],
+:is(#nd-sidebar, #nd-sidebar-mobile) p ~ p ~ p {
+  --hue: #fde047;
 }
 
 ::selection {
@@ -67,9 +90,187 @@ kbd.keys {
   margin-right: 0;
 }
 
+/* The harbour of the homepage behind the top of every docs page. The light on its horizon has the colour of the section. */
+#nd-docs-layout {
+  position: relative;
+  isolation: isolate;
+}
+#nd-docs-layout::before {
+  --sky: calc(max(100vw, 100rem) + 6rem);
+  --horizon: 17rem;
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: calc(var(--horizon) + 8rem);
+  /* The first layer darkens the sky behind the text and the table of contents. Between them it is clear. */
+  background:
+    linear-gradient(90deg, #0d0d1640 40%, transparent 62%, #0d0d16bf 74%, #0d0d16d9 84%),
+    radial-gradient(closest-side, var(--hue), transparent) calc(100% + 2rem) calc(var(--horizon) - 13rem) / 90rem 28rem no-repeat,
+    url(/harbour.avif) calc(100% + 6rem) calc(var(--horizon) - var(--sky) * 0.4275) / var(--sky) auto no-repeat var(--color-fd-background);
+  background-blend-mode: normal, color, normal;
+  mask-image: linear-gradient(#000 50%, transparent);
+  content: '';
+}
+/* Two more bars are on top of the page on small screens. */
+@media (max-width: 80rem) {
+  #nd-docs-layout::before {
+    --horizon: 23rem;
+  }
+}
+/* The 404 page has the whole picture. */
+#nd-home-layout {
+  position: relative;
+  isolation: isolate;
+}
+#nd-home-layout::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url(/harbour.avif) 50% 100% / cover;
+  content: '';
+}
+#nd-home-layout h1 {
+  font: 400 clamp(8rem, 22vw, 14rem) / 0.8 var(--font-eb-garamond);
+  color: #fff;
+}
+#nd-home-layout h1 ~ p {
+  color: #ffffffd9;
+}
+#nd-home-layout h1 ~ a {
+  padding: 0.75rem 1.75rem;
+  border-radius: 999px;
+  background: #fff;
+  color: #141423;
+}
+#nd-home-layout h1 ~ a:hover {
+  background: #cdc1ff;
+}
+
+#nd-toc {
+  --color-fd-muted-foreground: #c9c6d9;
+}
+#nd-page > h1 + p {
+  max-width: 42rem;
+  color: #fff;
+}
+#nd-page > h1 + p + div {
+  border-color: transparent;
+}
+
+/* Headings open with the corner that fastfetch draws around its groups. It hangs in the margin where there is one. */
+#nd-page .prose h2 {
+  font-family: var(--font-eb-garamond);
+  font-size: 2.1rem;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -0.005em;
+}
+#nd-page .prose h2::before {
+  flex: none;
+  align-self: flex-start;
+  width: 0.85rem;
+  height: 1.15rem;
+  margin: 0.95rem 0.3rem 0 0;
+  border: solid var(--hue);
+  border-width: 2px 0 0 2px;
+  border-radius: 8px 0 0;
+  content: '';
+}
+@media (min-width: 48rem) {
+  #nd-page .prose h2::before {
+    margin-left: -1.4rem;
+  }
+}
+
+/* Numbered steps are joined by a line. */
+#nd-page .prose ol {
+  padding: 0;
+  list-style: none;
+}
+#nd-page .prose ol > li {
+  position: relative;
+  margin: 0;
+  padding: 0.1rem 0 1.25rem 3rem;
+}
+#nd-page .prose ol > li::before {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid color-mix(in oklab, var(--hue) 55%, transparent);
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--hue) 16%, var(--color-fd-background));
+  font: 600 0.85rem/1 var(--font-mono);
+  color: color-mix(in oklab, var(--hue) 60%, #fff);
+  content: counter(list-item);
+}
+#nd-page .prose ol > li:not(:last-child)::after {
+  position: absolute;
+  top: 2rem;
+  bottom: 0;
+  left: calc(1rem - 1px);
+  width: 2px;
+  border-radius: 2px;
+  background: linear-gradient(var(--hue), color-mix(in oklab, var(--hue) 20%, transparent));
+  content: '';
+}
+
+#nd-page .prose li::marker {
+  color: var(--hue);
+}
+
+/* A callout is tinted by its kind, so it needs no bar on the side. */
+#nd-page [style*='--callout-color'] > [role='none'] {
+  visibility: hidden;
+}
+#nd-page [style*='--callout-color'] {
+  border-color: color-mix(in oklab, var(--callout-color) 32%, transparent);
+  background: linear-gradient(100deg, color-mix(in oklab, var(--callout-color) 15%, var(--color-fd-card)), var(--color-fd-card) 75%);
+}
+
+#nd-page thead th {
+  background: color-mix(in oklab, var(--hue) 13%, var(--color-fd-card));
+  color: color-mix(in oklab, var(--hue) 45%, #fff);
+}
+#nd-page tbody tr:hover {
+  background: color-mix(in oklab, var(--hue) 7%, transparent);
+}
+
+/* Cards and the links to the next page. The one under the pointer gets the border of the active window. */
+#nd-page a[data-card].block,
+#nd-page > div:last-child > a {
+  background: linear-gradient(160deg, color-mix(in oklab, var(--hue) 10%, var(--color-fd-card)), var(--color-fd-card) 65%);
+}
+#nd-page a[data-card].block:hover,
+#nd-page > div:last-child > a:hover {
+  border-color: transparent;
+  background:
+    linear-gradient(160deg, color-mix(in oklab, var(--hue) 16%, var(--color-fd-card)), var(--color-fd-card) 65%) padding-box,
+    var(--active-border);
+}
+#nd-page a[data-card].block > div:first-child {
+  padding: 0.6rem;
+  border-color: color-mix(in oklab, var(--hue) 40%, transparent);
+  border-radius: 12px;
+  background: color-mix(in oklab, var(--hue) 18%, transparent);
+  color: var(--hue);
+}
+#nd-page a[data-card].block > h3 {
+  font-size: 1rem;
+}
+#nd-page > div:last-child svg {
+  color: var(--hue);
+}
+
 /* Inline code: thinner boxes and more room between lines, so the boxes of two lines never touch. A long one that has to wrap keeps its border on every line. */
 #nd-page :not(pre) > code {
   padding: 1px 5px;
+  border-color: color-mix(in oklab, var(--color-fd-primary) 22%, transparent);
+  background: color-mix(in oklab, var(--color-fd-primary) 9%, var(--color-fd-card));
+  color: color-mix(in oklab, var(--color-fd-primary) 40%, #fff);
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
@@ -119,7 +320,8 @@ kbd.keys {
 }
 
 /* Fumadocs keeps its neutral greys in the sidebar unless they are set there too. */
-.dark #nd-sidebar {
+.dark :is(#nd-sidebar, #nd-sidebar-mobile) {
+  background: linear-gradient(color-mix(in oklab, var(--ummit-accent) 30%, var(--color-fd-card)), var(--color-fd-card) 15rem);
   --color-fd-muted: #1e192d;
   --color-fd-secondary: #1e192d;
   --color-fd-muted-foreground: #aeabc0;
@@ -127,9 +329,10 @@ kbd.keys {
 
 #nd-page > h1:not([id]) {
   font-family: var(--font-eb-garamond);
-  font-size: 2.75rem;
+  font-size: clamp(2.75rem, 5vw, 3.75rem);
   font-weight: 400;
-  line-height: 1.1;
+  line-height: 1.05;
+  text-wrap: balance;
   letter-spacing: -0.01em;
 }
 
@@ -139,36 +342,35 @@ kbd.keys {
   visibility: hidden;
 }
 
-#nd-sidebar p:not(button p) {
+:is(#nd-sidebar, #nd-sidebar-mobile) p:not(button p) {
   font-weight: 700;
   font-size: 0.72rem;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--color-fd-foreground);
-  opacity: 0.85;
+  color: var(--hue);
 }
 
-#nd-sidebar a {
+:is(#nd-sidebar, #nd-sidebar-mobile) a {
   color: var(--color-fd-muted-foreground);
 }
-#nd-sidebar a:hover {
+:is(#nd-sidebar, #nd-sidebar-mobile) a:hover {
   color: var(--color-fd-foreground);
 }
-#nd-sidebar a[data-active='true'] {
-  color: var(--color-fd-foreground);
+:is(#nd-sidebar, #nd-sidebar-mobile) a[data-active='true'] {
+  background: linear-gradient(90deg, color-mix(in oklab, var(--color-fd-primary) 24%, transparent), color-mix(in oklab, var(--color-fd-primary) 6%, transparent));
+  box-shadow: inset 2px 0 var(--color-fd-primary);
+  color: #fff;
   font-weight: 600;
 }
 
 /* Base UI sizes the sidebar viewport content to its widest row, which pushes long names past the sidebar edge. */
-#nd-sidebar [data-id$='-viewport'] > div,
-#nd-sidebar-mobile [data-id$='-viewport'] > div {
+:is(#nd-sidebar, #nd-sidebar-mobile) [data-id$='-viewport'] > div {
   min-width: 0 !important;
   width: 100%;
 }
 
 /* The Base UI scroll root lacks the overflow clipping the Radix one had, so sidebar overflow grows the page and breaks sticky positioning. */
-#nd-sidebar .min-h-0,
-#nd-sidebar-mobile .min-h-0 {
+:is(#nd-sidebar, #nd-sidebar-mobile) .min-h-0 {
   overflow: hidden;
 }
 
@@ -178,23 +380,27 @@ a[href^='/docs/v'] p + p {
 }
 
 /* The repository link is an icon in an empty box. Give it its name, and say what the dots mean. */
-#nd-sidebar a[aria-label='GitHub'],
-#nd-sidebar-mobile a[aria-label='GitHub'] {
+:is(#nd-sidebar, #nd-sidebar-mobile) a[aria-label='GitHub'] {
   flex: 1;
   justify-content: flex-start;
   gap: 0.5rem;
   padding-inline: 0.5rem;
 }
-#nd-sidebar a[aria-label='GitHub']::after {
+:is(#nd-sidebar, #nd-sidebar-mobile) a[aria-label='GitHub']::after {
   content: 'GitHub';
 }
-#nd-sidebar:has([data-latest-change]) div:has(> div > a[aria-label='GitHub'])::before {
+:is(#nd-sidebar, #nd-sidebar-mobile):has([data-latest-change]) div:has(> div > a[aria-label='GitHub'])::before {
   content: 'Changed in this version';
   margin: 0 0 0.6rem 0.5rem;
   padding-left: 0.9rem;
   background: radial-gradient(circle, #a78bfa 3px, transparent 3.5px) 0 50% / 7px 7px no-repeat;
   font-size: 0.75rem;
   color: var(--color-fd-muted-foreground);
+}
+
+#nd-sidebar-mobile:has([data-latest-change]) div:has(> div > a[aria-label='GitHub'])::before {
+  align-self: center;
+  margin-bottom: 0;
 }
 
 /* The position in a clip. The input is taller than the line it draws, so it is easy to hit. */
