@@ -1,6 +1,6 @@
 # Homepage
 
-The homepage looks like the UmmItOS desktop: a hero over the Harbour wallpaper with the current release version and "Since 2023", shortcut keys that switch the clip in the window beside it, a `fastfetch` readout of what ships, the one-command install, a lazy-loaded demo video, and a clear path into the docs. The footer shows when the site was last built.
+The homepage looks like the UmmItOS desktop: a hero over the Harbour wallpaper with the current release version and "Since 2023", shortcut keys that switch the clip in the window beside it, a `fastfetch` readout of what ships, the one-command install, an installer window that runs through its steps as the reader scrolls, a lazy-loaded demo video, and a clear path into the docs. The footer shows when the site was last built.
 
 ## Sub-features
 
@@ -10,9 +10,10 @@ The homepage looks like the UmmItOS desktop: a hero over the Harbour wallpaper w
 - `home-built` shows a "Last built" timestamp in the footer.
 - `home-align` keeps the header search button, the hero and the footer on the same left and right edges, including on windows wider than the 1400px column.
 - `home-install` shows the one-command install using the `HEAD/setup.sh` URL, with a Copy button.
+- `home-installer` shows the installer's checklist, then its six steps, then the results, as the window scrolls by. With reduced motion the checklist stays.
 - `home-video` shows a poster with a play button, and loads the YouTube player only after a click.
 - `home-docs-cta` opens the docs from the `Read Documentation` button.
-- `home-links` links to the docs from the hero (`Install UmmItOS`), the install section, and the rows under "Explore the documentation" (`/docs/Installation`, `/docs/configuration`, `/docs/configuration/keybindings`, `/docs/Packages`). The footer links to `https://docs.ummit.dev` as an absolute URL.
+- `home-links` links to the docs from the hero (`Install UmmItOS`), the install section, and the rows under "Explore the documentation" (`/docs/Installation`, `/docs/configuration`, `/docs/configuration/keybindings`, `/docs/Packages`). The footer links to `/docs` too.
 
 ## How to get to it (user POV)
 
@@ -33,9 +34,10 @@ Preconditions:
 - **Read the build time.** Run `assert-text|footer|Last built`.
 - **Check the alignment.** Run `viewport|2560|900`, then the `assert-js` with `E` as in the journey below. The search button, the hero and the footer content end at the same x. The page has two `button[data-search-full]`: the desktop one (`md:inline-flex`) and a mobile one (`md:hidden`). Below 768px, `click|button[data-search-full]` hits the hidden first one and fails.
 - **Read the install command.** Run `assert-text|main code|UmmItOS/HEAD/setup.sh` and `assert-js|document.querySelector('button[value^="bash"]').value === document.querySelector('main code').textContent`. The Copy button holds the command that is shown.
+- **Watch the installer.** Run `assert-js|getComputedStyle(document.querySelector('.tui')).getPropertyValue('--step') === '0'` at the top of the page, then scroll `.tui` to the top edge and assert that `--step` is above 0. The window follows the scroll.
 - **Check the video before play.** Run `assert-count|button[aria-label="Play UmmItOS Demo"]|==|1` and `assert-count|iframe[src^="https://www.youtube.com/embed/"]|==|0`. A play button is shown and no player is loaded yet.
 - **Play the video.** Run `click|button[aria-label="Play UmmItOS Demo"]`, `waitfor|iframe[src^="https://www.youtube.com/embed/"]|5000`, then `shot|video-loaded`. The player iframe replaces the poster.
-- **Read the links.** Run `count|a[href="/docs"]` and so on: `/docs` once (`Read Documentation`), `/docs/Installation` three times, and one each of `/docs/configuration`, `/docs/configuration/keybindings`, `/docs/Packages` and `https://docs.ummit.dev` (2026-12-22).
+- **Read the links.** Run `count|a[href="/docs"]` and so on: `/docs` twice (`Read Documentation` and the footer), `/docs/Installation` three times, and one each of `/docs/configuration`, `/docs/configuration/keybindings` and `/docs/Packages` (2026-12-22).
 - **Enter the docs.** Run `goto|/`, `click|a[href="/docs"]`, `assert-url|/docs`, `waitfor|#nd-sidebar|8000`, then `shot|after-cta`. The reader lands in the docs shell.
 
 The whole journey, as it was run:
@@ -43,7 +45,7 @@ The whole journey, as it was run:
 ```sh
 latest=$(gh api repos/UmmItOS/UmmItOS/releases/latest --jq .tag_name)
 V='[...document.querySelectorAll(".screen")].filter((s) => s.getClientRects().length).map((s) => s.querySelector("source").getAttribute("src") + " " + !s.querySelector("video").paused).join()'
-E='(() => { const end = (e) => e.getBoundingClientRect().right - parseFloat(getComputedStyle(e).paddingRight), x = end(document.querySelector("footer > div")), b = [...document.querySelectorAll("button[data-search-full]")].find((n) => n.getClientRects().length); return Math.abs(end(document.querySelector("main > section > div")) - x) < 1 && Math.abs(b.getBoundingClientRect().right - x) < 1; })()'
+E='(() => { const end = (e) => e.getBoundingClientRect().right - parseFloat(getComputedStyle(e).paddingRight), x = end(document.querySelector("footer > div")), b = [...document.querySelectorAll("button[data-search-full]")].find((n) => n.getClientRects().length); return Math.abs(end(document.querySelector("main > section > .col")) - x) < 1 && Math.abs(b.getBoundingClientRect().right - x) < 1; })()'
 $S/drive.mjs home-hero \
   'goto|/' \
   'waitfor|h1|8000' \
