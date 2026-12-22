@@ -59,6 +59,7 @@ UmmItOS installs these packages by default. The full list lives in [`install/pac
 | Input Method           | fcitx5 + fcitx5-table-extra     | Pacman          |
 | Update checks          | pacman-contrib (`checkupdates`) | Pacman          |
 | AUR Helper             | paru                            | Git             |
+| Archive Tool           | 7zip, which unpacks SF Pro (newer than v1.14.0) | Pacman |
 
 ## Theming & Fonts
 
@@ -67,13 +68,14 @@ UmmItOS installs these packages by default. The full list lives in [`install/pac
 | GTK Theme              | Orchis                          | Pacman          |
 | Icon Theme             | Papirus                         | Pacman          |
 | Cursor Theme           | Bibata                          | AUR             |
-| Fonts                  | JetBrains Mono (+ Nerd), Material Symbols, Overpass, SF Pro, WQY Zenhei, GNU FreeFont, Noto Emoji, Noto CJK (Traditional Chinese) | Pacman/AUR |
+| Fonts                  | JetBrains Mono (+ Nerd), Material Symbols, Overpass, SF Pro, WQY Zenhei, GNU FreeFont, Noto Emoji, Noto CJK (Traditional Chinese) | Pacman, and Apple for SF Pro (the AUR up to v1.14.0) |
 
 ## Hardware-specific
 
 | Module Type            | Package                         | Source          |
 |------------------------|---------------------------------|-----------------|
-| GPU (AMD only)         | vulkan-radeon, mesa, xf86-video-amdgpu, lib32 drivers | Pacman |
+| GPU (AMD)              | vulkan-radeon, mesa, xf86-video-amdgpu, lib32 drivers | Pacman |
+| GPU (Intel, newer than v1.14.0) | vulkan-intel, mesa, intel-media-driver, lib32 drivers | Pacman |
 | Brightness (laptop)    | brightnessctl                   | Pacman          |
 
-<Callout type="warn">NVIDIA GPUs are not supported. Laptop packages install only when a battery is detected.</Callout>
+<Callout type="warn">NVIDIA GPUs are not supported. GPU packages install only for the GPUs that are detected, and laptop packages only when a battery is detected.</Callout>
