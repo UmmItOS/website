@@ -14,10 +14,11 @@ In the shell, the **Update** page in Settings shows whether the shell is linked 
 
 ## From Settings
 
-Two Settings pages handle updates without the terminal:
+Three Settings pages handle upkeep without typing commands:
 
 - **Update**: lists pending system updates (checking is manual, via **Check**) and runs a full upgrade. For UmmItOS itself it follows the linked clone. A clone on a release shows its version, says when a newer release is out, and its **Update** button fetches the tags and checks out the newest stable release with its submodules. A clone on a branch shows how many commits it is behind, and **Pull** runs `git pull --ff-only`. Both buttons are disabled while an upgrade is running and time out after 60 seconds.
 - **Packages**: lists the installer packages that are missing on your system and installs them in one click.
+- **Cache** (newer than v1.14.0): empties package, build and download caches (see [Cleaning caches](#cleaning-caches)).
 
 ## The upgrade TUI
 
@@ -38,6 +39,26 @@ Run it with `Super + Shift + Return`, the bar's update button, or `update.sh` di
 When it finishes, the results screen offers **Reboot now**, **Run again**, **Change the selection**, **Open a shell**, and **Exit**. On **Reboot now**, press `s` to switch to a soft reboot (`systemctl soft-reboot`). The row then shows "soft reboot". A soft reboot restarts userspace only and keeps the running kernel. After a kernel update it does a full reboot instead, and says so.
 
 The shell also checks for Arch news a while after login and every few hours. A new item from the past week is sent once as a critical notice.
+
+## Cleaning caches
+
+Newer than v1.14.0, Settings has a **Cache** page. It lists the caches on your machine that have something to remove, with their sizes. Every row starts ticked, and a click changes it.
+
+| Cache | What a clean removes |
+|-------|----------------------|
+| Pacman downloads | Old versions, and packages you no longer have installed. The newest version of each installed package stays, so the row is missing when there is nothing to remove. |
+| AUR builds (paru) | AUR sources and built packages in `~/.cache/paru` |
+| Docker | Images and networks that no container uses, and the build cache. Containers and volumes stay. The row shows only if Docker answers without `sudo`. |
+| npm, pip, Cargo, Go, Yarn and Electron | Downloaded packages and build files |
+| Thumbnails | Small pictures the file manager made |
+
+**Clean the chosen caches** needs a second click to confirm. Settings then closes and a terminal window opens. It lists what will go and waits for Enter. If Pacman is ticked, `sudo` asks for your password in that window, so the shell never sees it. Afterwards the page shows how much was freed. Programs download or build a cache again when they need it.
+
+To print the commands and remove nothing, run the script yourself:
+
+```shell
+UMMITOS_DRY_RUN=1 ~/script/misc/cache.sh clean pacman npm
+```
 
 ## Existing installs and Hyprland
 
@@ -73,6 +94,15 @@ bind("Shell", "ALT + Alt_R", hl.dsp.global("quickshell:switcherCommit"), "Releas
 ```
 
 v1.14.0 adds the `ripgrep` and `fcitx5-table-extra` packages and makes Neovim with NvChad the default editor. An existing install keeps what it has. Install the packages with `paru -S ripgrep fcitx5-table-extra`. To try NvChad, move your own `~/.config/nvim` aside, copy `configs/nvim` from the repository there, and start `nvim`, which downloads the plugins on its first launch. The new one window per workspace default only reaches you if your `windowrules.lua` is current (see [Meetings and windows](/docs/configuration/meetings)).
+
+Newer than v1.14.0, the installer takes the SF Pro font from Apple instead of the AUR. An install that has the AUR package keeps working. To switch, run both commands from the repository folder, or the font is installed twice. The script needs the `7zip` package.
+
+```shell
+./install/sf-pro.sh
+sudo pacman -Rns otf-apple-sf-pro
+```
+
+The Cache page needs `cache.sh`. A shell linked to a clone already finds it. Otherwise press `Super + H`, then click **Update ~/script**.
 
 An install made before v1.6.0 also needs two small changes:
 

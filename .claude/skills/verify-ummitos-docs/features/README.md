@@ -15,7 +15,7 @@ This directory is the maintained source for verifying the user-facing behavior o
 ## Driving conventions
 
 - Start every recipe from a fresh `goto`; recipes do not depend on each other.
-- Prefer ARIA labels and stable ids (`#nd-sidebar`, `button[data-search-full]`, `button[aria-label^="Play"]`) over CSS classes or position. The Changelog badge is the one place a class substring is the only handle.
+- Prefer ARIA labels and stable ids (`#nd-sidebar`, `button[data-search-full]`, `button[aria-label="Play UmmItOS Demo"]`) over CSS classes or position. The Changelog badge is the one place a class substring is the only handle.
 - Treat every `drive.mjs` step as literal and quote it; `|` separates the arguments.
 - Give each journey its own label. Transcripts and screenshots are named after it.
 - Run interaction through `drive.mjs`, static evidence through `capture.sh` and `expect.sh`, and whole-site asset checks through `media-check.sh`.
@@ -36,20 +36,20 @@ Each feature file starts with an H1 title and one paragraph describing the user-
 
 - [Changelog](./changelog.md) covers the release timeline, the Latest and Pre-release badges, release links, expanding full notes, reaching the page from a frozen version, and the fallback.
 - [Docs navigation](./docs-navigation.md) covers the sidebar groups, the version dropdown, the active page, previous and next links, the edit link, and the last-updated line.
-- [Homepage](./homepage.md) covers the hero and version badge, the build time, the install command, the lazy video, and the links into the docs.
+- [Homepage](./homepage.md) covers the hero and its version, the shortcut keys and their clips, the build time, the install command, the lazy video, and the links into the docs.
 - [Embedded media](./embedded-media.md) covers clips and stills on feature pages, the Overview player and repository card, and an asset check over the latest docs and every frozen version.
 - [SEO and link previews](./seo.md) covers each page's title and description, the og and twitter tags, canonical links, the sitemap, robots.txt and the 1200x630 card images.
 - [Search](./search.md) covers opening search by button and by `/` (not Ctrl+K), matching, opening a result, the empty state, and closing.
 
-## Proof status (build `9d971f2+dirty`, 2026-12-20 UTC; created at `bae0d23`)
+## Proof status (build `b704a93`, 2026-12-22 UTC; created at `bae0d23`)
 
 | Feature | Journeys run | Result |
 |---|---|---|
 | Changelog | `changelog`, `changelog-from-frozen`, frozen `/Changelog` is a 404 | pass |
 | Docs navigation | `nav-installation`, `nav-versions`, `nav-version-missing`, `nav-latest-changes` | pass |
-| Homepage | `home-hero`, `home-static` (link counts, build time format) | pass |
+| Homepage | `home-hero`; over CDP with real input: the Copy button, the arrow keys, reduced motion, link counts, and no sideways scroll from 360px to 2560px | pass |
 | Embedded media | `media-desktop-shell`, `media-still`, `media-scroll`, `media-overview`, `media-frozen`, `media-check.sh` | pass |
-| SEO and link previews | `seo-check.mjs` (27 pages, 27 cards), and a run with a 263-character description, which it failed | pass |
+| SEO and link previews | `seo-check.mjs` (27 pages, 27 cards), and, on `9d971f2`, a run with a 263-character description, which it failed | pass |
 | Search | `search-hotkey` (with a wait after Escape), `search-keys` (Ctrl+K) | pass |
 | Search | `search-match`, `search-open2` (Enter), `search-empty` | pass |
 

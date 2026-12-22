@@ -17,7 +17,7 @@ const SEARCH_ICON = (
     className="size-4 shrink-0"
   >
     <circle cx={11} cy={11} r={8} />
-    <path d="m21 21-16.65-16.65" />
+    <path d="m21 21-4.35-4.35" />
   </svg>
 );
 

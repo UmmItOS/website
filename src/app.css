@@ -2,80 +2,68 @@
 
 @theme {
   --default-font-family: 'Inter', ui-sans-system, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 }
 
 :root {
   --font-eb-garamond: 'EB Garamond', Georgia, serif;
   /* Dark is the only theme. Defaulting the variables here stops the light flash while Astro swaps documents before the provider re-applies the dark class. */
   color-scheme: dark;
-  --color-fd-background: #121212;
-  --color-fd-foreground: #ebebeb;
-  --color-fd-muted: #212121;
-  --color-fd-muted-foreground: #b8b8b8cc;
-  --color-fd-popover: #1e1e1e;
-  --color-fd-popover-foreground: #dedede;
-  --color-fd-card: #191919;
-  --color-fd-card-foreground: #fafafa;
-  --color-fd-border: #6663;
-  --color-fd-primary: #fafafa;
-  --color-fd-primary-foreground: #171717;
-  --color-fd-secondary: #212121;
-  --color-fd-secondary-foreground: #ebebeb;
-  --color-fd-accent: #6868684d;
-  --color-fd-accent-foreground: #e6e6e6;
-  --color-fd-ring: #8c8c8c;
+  /* The desktop shell's own colours, from configs/quickshell/Theme.qml in the UmmItOS repo. */
+  --ummit-accent: #5003c0;
+  --color-fd-background: #0d0d16;
+  --color-fd-foreground: #e8e8f0;
+  --color-fd-muted: #1e192d;
+  --color-fd-muted-foreground: #aeabc0;
+  --color-fd-popover: #1e192d;
+  --color-fd-popover-foreground: #e8e8f0;
+  --color-fd-card: #141423;
+  --color-fd-card-foreground: #e8e8f0;
+  --color-fd-border: #a594f929;
+  --color-fd-primary: #a78bfa;
+  --color-fd-primary-foreground: #141423;
+  --color-fd-secondary: #1e192d;
+  --color-fd-secondary-foreground: #e8e8f0;
+  --color-fd-accent: #a594f924;
+  --color-fd-accent-foreground: #ffffff;
+  --color-fd-ring: #a78bfa;
   --color-fd-overlay: #0003;
+  --color-fd-info: #8aadf4;
 }
 
-@font-face {
-  font-family: 'EB Garamond';
-  src: url('/fonts/EB_Garamond/static/EBGaramond-Regular.ttf') format('truetype');
+::selection {
+  background: var(--ummit-accent);
+  color: #fff;
+}
+
+code,
+kbd,
+pre {
+  font-variant-ligatures: none;
+}
+
+/* Fumadocs keeps its neutral greys in the sidebar unless they are set there too. */
+.dark #nd-sidebar {
+  --color-fd-muted: #1e192d;
+  --color-fd-secondary: #1e192d;
+  --color-fd-muted-foreground: #aeabc0;
+}
+
+#nd-page > h1:not([id]) {
+  font-family: var(--font-eb-garamond);
+  font-size: 2.75rem;
   font-weight: 400;
-  font-style: normal;
-  font-display: swap;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
 }
 
-@font-face {
-  font-family: 'EB Garamond';
-  src: url('/fonts/EB_Garamond/static/EBGaramond-Medium.ttf') format('truetype');
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
+/* The page title is printed above, so a heading that repeats it in the MDX is only an anchor for the table of contents. */
+#nd-page h1[id] {
+  position: absolute;
+  visibility: hidden;
 }
 
-@font-face {
-  font-family: 'EB Garamond';
-  src: url('/fonts/EB_Garamond/static/EBGaramond-SemiBold.ttf') format('truetype');
-  font-weight: 600;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'EB Garamond';
-  src: url('/fonts/EB_Garamond/static/EBGaramond-Bold.ttf') format('truetype');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Bitcount Grid Double';
-  src: url('/fonts/Bitcount_Grid_Double/BitcountGridDouble-VariableFont_CRSV,ELSH,ELXP,slnt,wght.ttf') format('truetype');
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: 'Fredoka';
-  src: url('/fonts/Fredoka/Fredoka-VariableFont_wdth,wght.ttf') format('truetype');
-  font-weight: 100 900;
-  font-style: normal;
-  font-display: swap;
-}
-
-#nd-sidebar p {
+#nd-sidebar p:not(button p) {
   font-weight: 700;
   font-size: 0.72rem;
   letter-spacing: 0.05em;

@@ -39,13 +39,16 @@ $V/vm.sh log          # follow the VM serial console
 $V/vm.sh down
 ```
 
+The VM gets 2 cores and 2048 MiB of memory. Set `VM_CPUS` and `VM_MEM` (in MiB) to change that (newer than v1.14.0).
+
 ## Skills for contributors
 
-The repository has three skills for Claude Code:
+These skills for Claude Code are in the repository:
 
 - `/sync-config` copies the files of `configs/quickshell` that differ into `~/.config/quickshell/ummitos` after a backup, restarts the shell and reads its log.
 - `/archinstall-test` tests the archinstall install path (standard and full encryption) in the VM, and checks that NvChad is wired in.
 - `/iso-test` builds the live ISO from the current commit and tests the image, the BIOS and UEFI boot and a live session.
+- `/full-test` (newer than v1.14.0) runs `/iso-test`, `/archinstall-test --all`, `/maintain-iso-test` and `/maintain-archinstall` in that order. The two install tests alone take about two hours. A hook stops Claude Code from committing a change to `VERSION` until all four have passed.
 
 ## Language servers for Claude Code
 

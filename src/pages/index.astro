@@ -1,6 +1,7 @@
 ---
 import Layout from '@/layouts/Layout.astro';
 import Icon from '@/components/Icon.astro';
+import { Video } from '@/components/video';
 import { YouTubePlayer } from '@/components/youtube-player';
 import { getVersion } from '@/lib/version';
 import { AUTHOR, HOME_DESCRIPTION, HOME_JSON_LD, HOME_OG, HOME_TITLE } from '@/lib/seo';
@@ -11,82 +12,64 @@ const version = await getVersion();
 const buildTime = new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
 const year = new Date().getFullYear();
 
-const features = [
+const installCommand = 'bash <(curl -fsSL https://raw.githubusercontent.com/UmmItOS/UmmItOS/HEAD/setup.sh)';
+
+const shortcuts = [
+  { clip: 'wallpaper-carousel', keys: ['Alt', 'W'], name: 'Wallpaper' },
+  { clip: 'tiling', keys: ['Super', 'T'], name: 'Tiling' },
+  { clip: 'launcher', keys: ['Super', 'Return'], name: 'Launcher' },
+  { clip: 'alttab', keys: ['Alt', 'Tab'], name: 'Switcher' },
+  { clip: 'lock', keys: ['Super', 'L'], name: 'Lock' },
+];
+
+// Group names and colours match configs/fastfetch/config.jsonc in the UmmItOS repo.
+const readout = [
   {
-    icon: 'mdi:arch',
-    title: 'Built on Arch Linux',
-    description: 'Rolling release, fully optimized. Uses Arch Linux as its foundation with an automated setup compatible with Arch and EndeavourOS.',
+    name: 'System',
+    color: '#a78bfa',
+    rows: [
+      ['Base', 'Arch Linux, rolling release'],
+      ['Shell', 'zsh with Starship'],
+      ['Editor', 'Neovim'],
+      ['Files', 'Yazi'],
+    ],
   },
   {
-    icon: 'mdi:window-maximize',
-    title: 'Hyprland + Quickshell',
-    description: 'Dynamic tiling Wayland compositor paired with a custom Quickshell desktop shell: bar, launcher, notifications, lock screen and more in one integrated interface.',
+    name: 'Desktop',
+    color: '#67e8f9',
+    rows: [
+      ['WM', 'Hyprland'],
+      ['Shell UI', 'Quickshell: bar, launcher, notifications, lock screen, settings'],
+      ['Terminal', 'kitty'],
+      ['Theme', 'Orchis GTK, Papirus icons, Bibata cursor'],
+      ['Language', 'English, 廣東話, 台灣華語'],
+      ['Login', 'greetd with the UmmItOS greeter'],
+    ],
   },
   {
-    icon: 'mdi:rocket-launch',
-    title: 'One-Command Setup',
-    description: 'Single command installs everything. Modular — every step is optional and can be skipped individually.',
+    name: 'Hardware',
+    color: '#86efac',
+    rows: [
+      ['GPU', 'AMD and Intel drivers, detected for you'],
+      ['Laptop', 'Brightness, volume and media keys'],
+    ],
   },
   {
-    icon: 'mdi:application-brackets',
-    title: 'Curated Software Stack',
-    description: 'Kitty, Zsh, Neovim, Yazi, Starship, Fastfetch, and the Quickshell shell. Pre-configured and ready to go out of the box.',
-  },
-  {
-    icon: 'mdi:chip',
-    title: 'Hardware Auto-Detection',
-    description: 'Automatically detects AMD GPUs for Mesa/Vulkan drivers and laptop hardware for brightness and media controls.',
-  },
-  {
-    icon: 'mdi:wrench-cog',
-    title: 'Post-Install Configurator',
-    description: 'Interactive script that guides you through final system configuration with a settings inspector mode.',
+    name: 'Now',
+    color: '#fde047',
+    rows: [
+      ['Release', version],
+      ['Updates', 'Check and install them from Settings'],
+    ],
   },
 ];
 
 const quickLinks = [
-  {
-    href: '/docs/Installation',
-    icon: 'mdi:download-outline',
-    title: 'Installation',
-    description: 'Get UmmItOS up and running',
-  },
-  {
-    href: '/docs/configuration',
-    icon: 'mdi:tune-vertical',
-    title: 'Configuration',
-    description: 'Customize your environment',
-  },
-  {
-    href: '/docs/configuration/keybindings',
-    icon: 'mdi:keyboard-outline',
-    title: 'Keybindings',
-    description: 'Master the shortcuts',
-  },
-  {
-    href: '/docs/Packages',
-    icon: 'mdi:package-variant-closed',
-    title: 'Packages',
-    description: 'Included software overview',
-  },
+  { href: '/docs/Installation', title: 'Installation', description: 'Get UmmItOS up and running' },
+  { href: '/docs/configuration', title: 'Configuration', description: 'Customize your environment' },
+  { href: '/docs/configuration/keybindings', title: 'Keybindings', description: 'Master the shortcuts' },
+  { href: '/docs/Packages', title: 'Packages', description: 'Included software overview' },
 ];
-
-const tools: { name: string; icon?: string; img?: string }[] = [
-  { icon: 'mdi:window-maximize', name: 'Hyprland' },
-  { img: '/quickshell.svg', name: 'Quickshell' },
-  { icon: 'mdi:console', name: 'Kitty' },
-  { icon: 'simple-icons:zsh', name: 'Zsh' },
-  { icon: 'simple-icons:neovim', name: 'Neovim' },
-  { icon: 'mdi:file-tree', name: 'Yazi' },
-  { icon: 'ph:rocket-launch', name: 'Starship' },
-  { icon: 'mdi:information-outline', name: 'Fastfetch' },
-  { icon: 'mdi:theme-light-dark', name: 'Orchis GTK' },
-  { icon: 'mdi:palette-swatch-outline', name: 'Papirus Icons' },
-  { icon: 'mdi:cursor-default-click', name: 'Bibata Cursor' },
-  { icon: 'mdi:music-note-outline', name: 'Cava' },
-];
-
-const ratings = [0.2, 0.35, 0.5, 0.65, 0.8, 1];
 ---
 
 <Layout
@@ -105,282 +88,178 @@ const ratings = [0.2, 0.35, 0.5, 0.65, 0.8, 1];
     is:inline
     set:html={JSON.stringify(HOME_JSON_LD).replace(/</g, '\\u003c')}
   />
-  <main class="flex flex-1 flex-col bg-fd-background text-fd-foreground overflow-x-clip">
-    <div class="mx-auto w-full max-w-[var(--fd-layout-width)] px-4 pt-3 text-right text-xs text-fd-muted-foreground/60">
-      Last built {buildTime}
-    </div>
-    <section class="relative flex flex-col justify-center py-24 md:py-32 px-4 mx-auto w-full max-w-[var(--fd-layout-width)]">
-      <div class="hidden lg:block absolute -top-40 -right-24 w-[32rem] h-[32rem] bg-[#bb9af7]/15 rounded-full blur-3xl pointer-events-none"></div>
-      <div class="relative grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
+  <main class="flex flex-1 flex-col overflow-x-clip bg-fd-background text-fd-foreground">
+    <section class="relative isolate -mt-14 pt-14">
+      <img
+        src="/harbour.avif"
+        alt=""
+        width="2560"
+        height="1440"
+        fetchpriority="high"
+        class="wallpaper absolute inset-0 -z-10 size-full object-cover"
+      />
+      <div class="col grid items-center gap-x-14 gap-y-12 py-14 lg:grid-cols-[5fr_7fr] lg:py-24">
         <div>
-          <div class="inline-flex items-center gap-2 px-4 py-1.5 mb-6 text-sm font-medium text-fd-muted-foreground bg-fd-muted/50 border border-fd-border rounded-full">
-            <Icon name="mdi:arch" size={16} />
-            Arch Linux
-            <span class="w-1 h-1 rounded-full bg-fd-muted-foreground/30"></span>
-            <span class="text-green-400 font-semibold">{version}</span>
-            <span class="relative flex h-2.5 w-2.5">
-              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-              <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-green-500"></span>
-            </span>
-            <span class="w-1 h-1 rounded-full bg-fd-muted-foreground/30"></span>
-            <span>Since 2023</span>
-          </div>
-          <h1 class="text-4xl md:text-5xl lg:text-6xl font-normal mb-8 leading-tight tracking-tight" style="font-family: var(--font-eb-garamond)">
-            Built for power users<br />
-            <span class="text-fd-muted-foreground/60">and Purple enthusiasts</span>
+          <h1 class="mb-6 text-5xl leading-[1.05] tracking-tight xl:text-6xl">
+            Built for power users
+            <span class="block text-[#cdc1ff]">and Purple enthusiasts</span>
           </h1>
-          <p class="text-base md:text-lg text-fd-muted-foreground mb-10 leading-relaxed">
-            Hong Kong's first Linux distribution. A fully optimized Arch Linux experience that
-            leverages modern tools to streamline your workflow and enhance your productivity.
-          </p>
-          <div class="flex flex-wrap gap-4">
-            <a
-              href="/docs"
-              class="inline-flex items-center justify-center px-10 py-3.5 bg-fd-foreground text-fd-background font-semibold rounded-full hover:opacity-90 transition-all hover:scale-105 shadow-lg"
-            >
+          <p class="mb-9 max-w-[52ch] text-lg leading-relaxed text-white/85">{HOME_DESCRIPTION}</p>
+          <div class="flex flex-wrap gap-3">
+            <a href="/docs/Installation" class="rounded-full bg-white px-7 py-3 font-semibold text-[#141423] transition-colors hover:bg-[#cdc1ff]">
+              Install UmmItOS
+            </a>
+            <a href="/docs" class="rounded-full border border-white/35 px-7 py-3 font-semibold transition-colors hover:bg-white/15">
               Read Documentation
             </a>
-            <a
-              href="https://github.com/UmmItOS"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-flex items-center justify-center gap-2 px-10 py-3.5 border-2 border-fd-border text-fd-foreground font-semibold rounded-full hover:bg-fd-accent hover:border-fd-accent-foreground transition-all"
-            >
-              <Icon name="mdi:github" size={20} />
-              GitHub
+          </div>
+          <p class="mt-9 flex flex-wrap gap-x-5 gap-y-1 font-mono text-sm text-white/75">
+            <a href="https://github.com/UmmItOS/UmmItOS/releases/latest" target="_blank" rel="noopener noreferrer" class="text-[#86efac] hover:underline">
+              {version}
             </a>
-          </div>
-        </div>
-
-        <div class="relative">
-          <div class="absolute -inset-1 bg-[#a78bfa]/10 rounded-2xl blur-2xl opacity-70 pointer-events-none"></div>
-          <div class="relative rounded-xl border border-fd-border shadow-2xl overflow-hidden font-mono text-sm">
-            <div class="p-5 leading-relaxed text-fd-muted-foreground">
-              <div class="mb-3">
-                <span class="text-[#a78bfa]">❯</span>{' '}
-                <span class="text-fd-foreground">ummitfetch</span>
-              </div>
-              <div class="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1">
-                <pre class="text-[#a78bfa] text-[10px] leading-tight self-start">      /\
-      /  \
-     /    \
-    /      \
-   /   ,,   \
-  /   |  |   \
- /_-''    ''-_\</pre>
-                <div>
-                  <div><span class="text-[#a78bfa] font-semibold">ummit</span>@<span class="text-[#a78bfa] font-semibold">ummitos</span></div>
-                  <div class="text-fd-border">───────────────</div>
-                  <div><span class="text-fd-foreground">OS</span>       UmmItOS {version}</div>
-                  <div><span class="text-fd-foreground">Base</span>     Arch Linux</div>
-                  <div><span class="text-fd-foreground">WM</span>       Hyprland</div>
-                  <div><span class="text-fd-foreground">Shell</span>    zsh + Starship</div>
-                  <div><span class="text-fd-foreground">Term</span>     kitty</div>
-                  <div><span class="text-fd-foreground">Editor</span>   Neovim</div>
-                  <div class="mt-2 flex gap-1">
-                    {ratings.map((o) => (
-                      <span class="w-4 h-3 rounded-sm bg-[#a78bfa]" style={`opacity: ${o}`} />
-                    ))}
-                  </div>
-                </div>
-              </div>
-              <div class="mt-4">
-                <span class="text-[#a78bfa]">❯</span>{' '}
-                <span class="inline-block w-2 h-4 align-middle bg-fd-muted-foreground animate-pulse"></span>
-              </div>
-            </div>
-            <div class="flex items-center gap-2 border-t border-fd-border px-3 py-1.5 text-xs">
-              <span class="text-fd-foreground font-medium">ummit@ummitos</span>
-              <span class="text-[#a78bfa]">~</span>
-              <span class="ml-auto text-fd-muted-foreground">zsh</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="py-16 md:py-24 px-4 mx-auto w-full max-w-[var(--fd-layout-width)]">
-      <div class="text-center mb-16">
-        <h2 class="text-3xl md:text-4xl font-normal mb-4" style="font-family: var(--font-eb-garamond)">
-          What makes UmmItOS different
-        </h2>
-        <p class="text-fd-muted-foreground max-w-2xl mx-auto">
-          A distribution designed from the ground up for efficiency, aesthetics, and modern workflows.
-        </p>
-      </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {features.map((feature) => (
-          <div class="group relative p-6 rounded-2xl border border-fd-border bg-fd-muted/20 hover:bg-fd-accent/10 hover:border-fd-accent-foreground/30 transition-all duration-300">
-            <div class="w-10 h-10 flex items-center justify-center rounded-xl bg-fd-accent/20 text-fd-accent-foreground mb-4 group-hover:scale-110 transition-transform">
-              <Icon name={feature.icon} size={22} />
-            </div>
-            <h3 class="text-lg font-semibold mb-2">{feature.title}</h3>
-            <p class="text-sm text-fd-muted-foreground leading-relaxed">{feature.description}</p>
-          </div>
-        ))}
-      </div>
-    </section>
-
-    <section class="py-16 md:py-24 px-4 mx-auto w-full max-w-[var(--fd-layout-width)]">
-      <div class="text-center mb-16">
-        <h2 class="text-3xl md:text-4xl font-normal mb-4" style="font-family: var(--font-eb-garamond)">
-          Explore the documentation
-        </h2>
-        <p class="text-fd-muted-foreground max-w-2xl mx-auto">
-          Everything you need to get started with UmmItOS.
-        </p>
-      </div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {quickLinks.map((link) => (
-          <a
-            href={link.href}
-            class="group flex flex-col items-center text-center p-8 rounded-2xl border border-fd-border bg-fd-muted/20 hover:bg-fd-accent/10 hover:border-fd-accent-foreground/30 transition-all duration-300"
-          >
-            <div class="w-14 h-14 flex items-center justify-center rounded-2xl bg-fd-accent/20 text-fd-accent-foreground mb-4 group-hover:scale-110 transition-transform">
-              <Icon name={link.icon} size={28} />
-            </div>
-            <h3 class="text-lg font-semibold mb-1">{link.title}</h3>
-            <p class="text-sm text-fd-muted-foreground">{link.description}</p>
-          </a>
-        ))}
-      </div>
-    </section>
-
-    <section class="py-16 md:py-24 px-4 mx-auto w-full max-w-[var(--fd-layout-width)]">
-      <div class="max-w-4xl mx-auto">
-        <div class="text-center mb-12">
-          <h2 class="text-3xl md:text-4xl font-normal mb-4" style="font-family: var(--font-eb-garamond)">
-            Get started in one command
-          </h2>
-          <p class="text-fd-muted-foreground max-w-2xl mx-auto">
-            Works on any Arch Linux or EndeavourOS installation.
+            <span>Arch Linux</span>
+            <span>Since 2023</span>
           </p>
         </div>
-        <div class="relative group">
-          <div class="absolute -inset-1 bg-[#a78bfa]/10 rounded-2xl blur-2xl opacity-60 group-hover:opacity-90 transition-opacity pointer-events-none"></div>
-          <div class="relative rounded-xl border border-fd-border overflow-hidden text-fd-muted-foreground font-mono">
-            <div class="px-4 py-3.5">
-              <code class="text-sm md:text-base break-all">
-                <span class="text-[#a78bfa]">❯</span>{' '}
-                <span class="text-fd-foreground">bash</span>{' '}
-                <span class="text-fd-muted-foreground">&lt;(</span>curl
-                <span class="text-fd-muted-foreground"> -fsSL </span>
-                https://raw.githubusercontent.com/UmmItOS/UmmItOS/HEAD/setup.sh
-                <span class="text-fd-muted-foreground">)</span>
-              </code>
-            </div>
-            <div class="flex items-center gap-2 border-t border-fd-border px-3 py-1.5 text-xs">
-              <span class="text-fd-foreground font-medium">ummit@ummitos</span>
-              <span class="text-[#a78bfa]">~</span>
-              <span class="ml-auto text-fd-muted-foreground">zsh</span>
+
+        <div role="radiogroup" aria-label="Pick a shortcut to see what it does" class="relative flex min-w-0 flex-wrap justify-center gap-x-6 gap-y-4">
+          {shortcuts.map(({ clip, keys, name }, i) => (
+            <>
+              <input type="radio" name="shortcut" id={clip} checked={i === 0} class="sr-only" />
+              <label for={clip} class="cursor-pointer rounded-md text-center text-sm text-white/75 select-none">
+                <span class="mb-2 flex justify-center gap-1">{keys.map((key) => <kbd>{key}</kbd>)}</span>
+                {name}
+              </label>
+              <div class="win screen">
+                {/* As a CSS background, a poster is only fetched for the clip on show. */}
+                <div class="bg-cover" style={`background-image: url(/ummitos-${clip}-poster.jpg)`}>
+                  <Video client:visible preload="none" mp4={`/ummitos-${clip}.mp4`} webm={`/ummitos-${clip}.webm`} />
+                </div>
+              </div>
+            </>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="col py-14 md:py-20">
+      <h2 class="mb-10">Hyprland tiles the windows. One shell draws the rest.</h2>
+      <div class="win">
+        <div class="terminal p-6 font-mono text-sm md:p-10">
+          <p class="mb-8"><span class="text-[#86efac]">❯</span> fastfetch</p>
+          <div class="grid items-center gap-10 lg:grid-cols-[4fr_7fr] lg:gap-16">
+            <img src="/ummitos-pixel-logo.png" alt="" width="47" height="48" class="pixelated mx-auto aspect-[47/48] w-40 lg:w-full lg:max-w-90" />
+            <div>
+              <p><span class="text-[#a78bfa]">you</span> <span class="text-fd-muted-foreground">@</span> <span class="text-[#67e8f9]">ummitos</span></p>
+              <p class="mb-6 text-fd-muted-foreground">UmmItOS · I use Arch BTW</p>
+              {readout.map(({ name, color, rows }) => (
+                <div class="group-box" style={`--group: ${color}`}>
+                  <h3>{name}</h3>
+                  <dl>
+                    {rows.map(([key, value]) => (
+                      <div class="grid grid-cols-[6.5rem_1fr]">
+                        <dt>{key}</dt>
+                        <dd>{value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              ))}
             </div>
           </div>
         </div>
-        <div class="mt-6 text-center">
-          <a
-            href="/docs/Installation"
-            class="inline-flex items-center gap-2 text-sm text-fd-muted-foreground hover:text-fd-foreground transition-colors"
-          >
-            <Icon name="mdi:information-outline" size={16} />
-            Learn more about the installation process
-            <Icon name="mdi:arrow-right" size={16} />
+      </div>
+    </section>
+
+    <section class="col py-14 md:py-20">
+      <h2 class="mb-10">One command installs it</h2>
+      <div class="win flex flex-wrap items-center gap-4 p-4 font-mono md:p-5">
+        <p class="min-w-0 flex-1 basis-60 text-sm wrap-anywhere lg:text-lg">
+          <span class="text-[#86efac] select-none">❯</span> <code class="select-all">{installCommand}</code>
+        </p>
+        <button
+          type="button"
+          value={installCommand}
+          onclick="navigator.clipboard.writeText(this.value).then(() => { this.textContent = 'Copied' })"
+          class="cursor-pointer rounded-xl bg-(--ummit-accent) px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#6a1fe0]"
+        >
+          Copy
+        </button>
+      </div>
+      <div class="mt-10 grid items-center gap-x-14 gap-y-8 lg:grid-cols-[7fr_5fr]">
+        <div class="win">
+          <img
+            src="/docs-installer.png"
+            alt="The installer checklist: main packages, GPU packages, laptop packages, SF Pro font, oh-my-zsh, dotfiles and login screen"
+            width="1613"
+            height="1008"
+            loading="lazy"
+            class="block w-full"
+          />
+        </div>
+        <div class="max-w-[52ch] text-lg leading-relaxed text-fd-muted-foreground">
+          <p class="mb-4">
+            It works on Arch Linux and EndeavourOS. The installer is a checklist, so you can untick any step you don't want.
+          </p>
+          <p class="mb-6">
+            It finds your GPU, knows when it runs on a laptop, and asks before it replaces your dotfiles.
+          </p>
+          <a href="/docs/Installation" class="font-medium text-fd-primary underline-offset-4 hover:underline">
+            Read the installation guide
           </a>
         </div>
       </div>
     </section>
 
-    <section class="py-16 md:py-24 px-4 mx-auto w-full max-w-[var(--fd-layout-width)]">
-      <div class="text-center mb-16">
-        <h2 class="text-3xl md:text-4xl font-normal mb-4" style="font-family: var(--font-eb-garamond)">
-          Powered by modern tools
-        </h2>
-        <p class="text-fd-muted-foreground max-w-2xl mx-auto">
-          A carefully curated stack of modern applications, pre-configured and ready to use.
-        </p>
-      </div>
-      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 md:gap-4">
-        {tools.map((tool) => (
-          <div class="flex items-center gap-3 p-4 rounded-xl border border-fd-border bg-fd-muted/20 hover:bg-fd-accent/10 hover:border-fd-accent-foreground/30 transition-all duration-300">
-            <div class="w-9 h-9 flex items-center justify-center rounded-lg bg-fd-accent/20 text-fd-accent-foreground shrink-0">
-              {tool.img ? (
-                <span
-                  aria-hidden="true"
-                  class="w-5 h-5 bg-current"
-                  style={`mask-image: url(${tool.img}); -webkit-mask-image: url(${tool.img}); mask-size: contain; -webkit-mask-size: contain; mask-repeat: no-repeat; -webkit-mask-repeat: no-repeat; mask-position: center; -webkit-mask-position: center;`}
-                />
-              ) : (
-                <Icon name={tool.icon!} size={20} />
-              )}
-            </div>
-            <span class="text-sm font-medium">{tool.name}</span>
-          </div>
-        ))}
-      </div>
-    </section>
-
-    <section class="py-16 md:py-24 px-4 mx-auto w-full max-w-[var(--fd-layout-width)]">
-      <div class="text-center mb-12">
-        <h2 class="text-3xl md:text-4xl font-normal mb-4" style="font-family: var(--font-eb-garamond)">
-          See it in action
-        </h2>
-        <p class="text-fd-muted-foreground max-w-2xl mx-auto">
+    <section class="col grid items-center gap-x-14 py-14 md:py-20 lg:grid-cols-[5fr_7fr]">
+      <div>
+        <h2 class="mb-4">See it in action</h2>
+        <p class="mb-8 text-lg leading-relaxed text-fd-muted-foreground">
           A quick walkthrough of the UmmItOS desktop experience.
         </p>
       </div>
-      <div class="max-w-5xl mx-auto">
-        <div class="rounded-2xl overflow-hidden shadow-2xl border border-fd-border">
-          <YouTubePlayer videoId="ITKYDWOhhhE" title="UmmItOS Demo" client:load />
-        </div>
+      <div class="win">
+        <YouTubePlayer videoId="ITKYDWOhhhE" title="UmmItOS Demo" client:load />
       </div>
     </section>
 
-    <section class="py-24 md:py-32 px-4 mx-auto w-full max-w-[var(--fd-layout-width)]">
-      <div class="max-w-3xl mx-auto text-center">
-        <h2 class="text-3xl md:text-4xl font-normal mb-6" style="font-family: var(--font-eb-garamond)">
-          Ready to get started?
-        </h2>
-        <p class="text-fd-muted-foreground mb-10 max-w-xl mx-auto">
-          Jump into the documentation or visit the GitHub repository to begin your UmmItOS journey.
-        </p>
-        <div class="flex flex-wrap justify-center gap-4">
-          <a
-            href="/docs/Installation"
-            class="inline-flex items-center justify-center px-10 py-3.5 bg-fd-foreground text-fd-background font-semibold rounded-full hover:opacity-90 transition-all hover:scale-105 shadow-lg"
-          >
-            <Icon name="mdi:download-outline" size={20} class="mr-2" />
-            Install UmmItOS
-          </a>
-          <a
-            href="/docs"
-            class="inline-flex items-center justify-center gap-2 px-10 py-3.5 border-2 border-fd-border text-fd-foreground font-semibold rounded-full hover:bg-fd-accent hover:border-fd-accent-foreground transition-all"
-          >
-            <Icon name="mdi:book-open-outline" size={20} />
-            Browse Docs
-          </a>
-        </div>
-      </div>
+    <section class="col py-14 md:py-20">
+      <h2 class="mb-10">Explore the documentation</h2>
+      <ul class="divide-y divide-fd-border border-y border-fd-border">
+        {quickLinks.map(({ href, title, description }) => (
+          <li>
+            <a href={href} class="group flex items-center gap-x-6 py-5 transition-colors hover:text-fd-primary">
+              <span class="grid flex-1 gap-x-6 sm:grid-cols-[14rem_1fr]">
+                <span class="text-lg font-semibold">{title}</span>
+                <span class="self-center text-fd-muted-foreground">{description}</span>
+              </span>
+              <Icon name="mdi:arrow-right" size={20} class="shrink-0 transition-transform group-hover:translate-x-1" />
+            </a>
+          </li>
+        ))}
+      </ul>
     </section>
 
-    <footer class="py-10 border-t border-fd-border">
-      <div class="mx-auto w-full max-w-[var(--fd-layout-width)] px-4 flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-fd-muted-foreground">
-        <div class="flex items-center gap-3">
+    <footer class="border-t border-fd-border py-8">
+      <div class="col flex flex-col items-center justify-between gap-4 text-sm text-fd-muted-foreground md:flex-row">
+        <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
           <span>
             © {year}{' '}
-            <a href={AUTHOR.url} target="_blank" rel="noopener noreferrer me" class="hover:text-fd-foreground transition-colors">
+            <a href={AUTHOR.url} target="_blank" rel="noopener noreferrer me" class="transition-colors hover:text-fd-foreground">
               {AUTHOR.name}
             </a>
           </span>
-          <span class="w-1 h-1 rounded-full bg-fd-muted-foreground/30"></span>
-          <a href="https://github.com/UmmItOS/UmmItOS/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" class="hover:text-fd-foreground transition-colors">
+          <a href="https://github.com/UmmItOS/UmmItOS/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-fd-foreground">
             AGPL-3.0
           </a>
+          <span>Last built {buildTime}</span>
         </div>
         <div class="flex items-center gap-4">
-          <a href="https://github.com/UmmItOS" target="_blank" rel="noopener noreferrer" class="flex items-center gap-1.5 hover:text-fd-foreground transition-colors">
+          <a href="https://github.com/UmmItOS" target="_blank" rel="noopener noreferrer" class="flex items-center gap-1.5 transition-colors hover:text-fd-foreground">
             <Icon name="mdi:github" size={16} />
             GitHub
           </a>
-          <a href="https://docs.ummit.dev" target="_blank" rel="noopener noreferrer" class="flex items-center gap-1.5 hover:text-fd-foreground transition-colors">
+          <a href="https://docs.ummit.dev" target="_blank" rel="noopener noreferrer" class="flex items-center gap-1.5 transition-colors hover:text-fd-foreground">
             <Icon name="mdi:book-open-outline" size={16} />
             Docs
           </a>
@@ -389,3 +268,146 @@ const ratings = [0.2, 0.35, 0.5, 0.65, 0.8, 1];
     </footer>
   </main>
 </Layout>
+
+<style>
+  .col {
+    width: 100%;
+    max-width: var(--fd-layout-width);
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+
+  h1,
+  h2 {
+    font-family: var(--font-eb-garamond);
+    font-weight: 400;
+    text-wrap: balance;
+  }
+
+  h2 {
+    font-size: clamp(2.25rem, 4vw, 3.25rem);
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
+
+  .wallpaper {
+    mask-image: linear-gradient(#000 65%, transparent);
+  }
+
+  /* A Hyprland window: border size, radius, colours and the opening curve come from configs/hypr in the UmmItOS repo. */
+  .win {
+    overflow: hidden;
+    border: 3px solid #24273a;
+    border-radius: 20px;
+    background: var(--color-fd-card);
+  }
+
+  .win:hover,
+  .win:focus-within,
+  .screen {
+    border-color: transparent;
+    background:
+      linear-gradient(var(--color-fd-card) 0 0) padding-box,
+      linear-gradient(45deg, #a594f9, #cdc1ff, #24273a, #8aadf4) border-box;
+  }
+
+  /* kitty is see-through on the desktop, so the wallpaper shows faintly here too. */
+  .terminal {
+    background: linear-gradient(#0f0f1ae0 0 0), url('/harbour.avif') center / cover;
+  }
+
+  .screen {
+    display: none;
+    order: -1;
+    flex: 0 0 100%;
+    margin-bottom: 0.5rem;
+    animation: popin 0.7s cubic-bezier(0.05, 0.9, 0.1, 1.15);
+  }
+
+  @keyframes popin {
+    from {
+      opacity: 0;
+      scale: 0.6;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .screen {
+      animation: none;
+    }
+  }
+
+  .screen :global(figure) {
+    margin: 0;
+  }
+
+  .screen :global(.not-prose) {
+    border: 0;
+    border-radius: 0;
+  }
+
+  /* Without its metadata a video is 2:1, and these load none until they play. */
+  .screen :global(video) {
+    aspect-ratio: 8 / 5;
+  }
+
+  kbd {
+    padding: 0.15rem 0.5rem;
+    border-radius: 6px;
+    background: var(--color-fd-secondary);
+    box-shadow:
+      inset 0 0 0 1px #a594f94d,
+      0 3px 0 #a594f94d;
+    font: 500 0.8rem/1.4 var(--font-mono);
+    color: var(--color-fd-foreground);
+    transition: translate 0.1s;
+  }
+
+  label:hover {
+    color: #fff;
+  }
+
+  input:focus-visible + label {
+    outline: 2px solid #cdc1ff;
+    outline-offset: 6px;
+  }
+
+  input:checked + label {
+    color: #fff;
+  }
+
+  input:checked + label kbd {
+    translate: 0 3px;
+    background: var(--ummit-accent);
+    box-shadow: inset 0 0 0 1px #a594f9;
+  }
+
+  input:checked + label + .screen {
+    display: block;
+  }
+
+  .pixelated {
+    image-rendering: pixelated;
+  }
+
+  .group-box {
+    position: relative;
+    padding: 0 0 0.25rem 1.75rem;
+    margin-bottom: 1.5rem;
+    line-height: 1.8;
+  }
+
+  .group-box::before {
+    position: absolute;
+    inset: 0.8em auto 0 0;
+    width: 1.1rem;
+    border: solid var(--group);
+    border-width: 2px 0 0 2px;
+    border-radius: 8px 0 0;
+    content: '';
+  }
+
+  .group-box :is(h3, dt) {
+    color: var(--group);
+  }
+</style>

@@ -15,11 +15,13 @@ export function Video({
   webm,
   poster,
   caption,
+  preload = 'metadata',
 }: {
   mp4: string;
   webm?: string;
   poster?: string;
   caption?: string;
+  preload?: 'none' | 'metadata';
 }) {
   const video = useRef<HTMLVideoElement>(null);
   const [clip, setClip] = useState<Clip>({
@@ -78,7 +80,7 @@ export function Video({
           muted
           loop
           playsInline
-          preload="metadata"
+          preload={preload}
           onClick={toggle}
           onPlay={sync}
           onPause={sync}
