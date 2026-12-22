@@ -86,7 +86,7 @@ function DocsFooter({ githubUrl }: { githubUrl?: string }) {
             strokeLinecap="round"
             strokeLinejoin="round"
             aria-hidden="true"
-            className="w-3.5 h-3.5 opacity-80 transition-transform group-hover:translate-x-0.5 group-hover:opacity-80"
+            className="w-3.5 h-3.5 opacity-80"
           >
             <path d="M15 3h6v6" />
             <path d="M10 14 21 3" />

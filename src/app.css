@@ -39,8 +39,8 @@
   --active-border: linear-gradient(45deg, #ac7af5, #c9a5fe, #5003c0, #ac7af5) border-box;
 }
 
-main :is(a, button):focus-visible,
-header a:focus-visible {
+:is(main, header, #nd-toc) :is(a, button, input):focus-visible,
+[data-search-full]:focus-visible {
   --tw-ring-shadow: 0 0 #0000;
   outline: 2px solid var(--color-fd-ring);
   outline-offset: 3px;
@@ -193,6 +193,11 @@ kbd.keys {
 }
 #nd-page tbody tr:hover {
   background: color-mix(in srgb, var(--ummit-accent) 20%, transparent);
+}
+
+/* The package gives these the same colour under the pointer as at rest. */
+#nd-page button.bg-fd-secondary:hover {
+  background: color-mix(in srgb, var(--ummit-accent) 40%, var(--color-fd-secondary));
 }
 
 /* Under the pointer a card gets the lighter panel colour. */
@@ -364,7 +369,7 @@ kbd.keys {
   border-radius: 12px;
   color: var(--color-fd-foreground);
 }
-:is(#nd-sidebar, #nd-sidebar-mobile) a[data-active]:hover {
+:is(#nd-sidebar, #nd-sidebar-mobile) a[data-active]:not([data-active='true']):hover {
   background: var(--color-fd-secondary);
 }
 :is(#nd-sidebar, #nd-sidebar-mobile) a[data-active='true'] {
