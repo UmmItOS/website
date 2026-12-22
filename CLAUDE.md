@@ -7,7 +7,8 @@ See [AGENTS.md](./AGENTS.md) for the full guide. Key points:
 ## Commands
 
 - **Dev**: `bun run dev` (`astro dev`, `:4321`).
-- **Build**: `bun run build` (`astro build` → `dist/`). There is no separate `typecheck`/`lint`/`test` script, and the build does not typecheck.
+- **Build**: `bun run build` (`astro build` → `dist/`). There is no separate `typecheck`/`lint` script, and the build does not typecheck.
+- **Test**: `bun run test` (random property-based tests with Bombadil, `bombadil/specification.ts`; needs `bun run build` and `bun run preview` first, and `CHROME=<path>` if Chromium is not installed). CI does not run it.
 - **Preview**: `bun run preview` (`astro preview` serves `dist/`).
 - **Install**: `bun install` — no `postinstall`; Astro syncs the content collections into `.astro/` during dev/build. Add/rename/delete of MDX needs no extra step.
 - CI and the Husky pre-commit hook both run `bun run build`; Vercel auto-deploys on push to `master`.

@@ -10,6 +10,7 @@
     "build": "astro build",
     "dev": "astro dev",
     "preview": "astro preview",
+    "test": "bombadil browser test --headless --no-screenshots --time-limit 1m http://localhost:4321 bombadil/specification.ts",
     "prepare": "husky"
   },
   "dependencies": {
@@ -28,6 +29,7 @@
     "takumi-js": "^2.23.2"
   },
   "devDependencies": {
+    "@antithesishq/bombadil": "^0.9.0",
     "@tailwindcss/vite": "^4.3.5",
     "@types/mdx": "^2.0.14",
     "@types/node": "^26.6.12",
