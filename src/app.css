@@ -450,7 +450,12 @@ a[href^='/docs/v'] p + p {
   -webkit-backdrop-filter: blur(16px) saturate(1.6);
 }
 [role='dialog'].max-w-screen-sm [aria-selected='true'] {
+  --color-fd-primary: var(--ummit-accent-2); /* the matching letters */
   background: var(--ummit-accent);
+}
+/* On a phone held sideways the end of the list would be below the window, and the page behind is locked. */
+#fd-search-list {
+  max-height: min(460px, calc(100dvh - 6rem));
 }
 
 /* The menu on the 404 page holds nothing but a second GitHub link. */

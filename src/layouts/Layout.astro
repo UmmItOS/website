@@ -1,6 +1,7 @@
 ---
 import '@/app.css';
 import { HomeSearch } from '@/components/home-search';
+import { SEARCH_KEYS } from '@/lib/search-keys';
 import { OG_COMMON, SITE_URL } from '@/lib/seo';
 
 interface Props {
@@ -63,6 +64,7 @@ const ogImageUrl = ogImage ? new URL(ogImage, siteUrl).href : undefined;
       rel="stylesheet"
     />
     <slot name="head" />
+    <script is:inline set:html={SEARCH_KEYS} />
   </head>
   <body class="flex flex-col min-h-screen [--fd-layout-width:1400px]">
     <header class="sticky top-0 z-40 border-b bg-fd-background/80 backdrop-blur-lg">

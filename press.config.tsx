@@ -3,6 +3,7 @@ import { docsSource } from './src/lib/source';
 import { AUTHOR, OG_COMMON, SITE_NAME, isFrozen, latestEquivalent, ogImageFor, searchTitle } from './src/lib/seo';
 import { getVersionChanges } from './src/lib/version-changes';
 import { markVersionChanges } from './src/lib/version-change-marks';
+import { SEARCH_KEYS } from './src/lib/search-keys';
 import type { HeadTag, Plugin } from '@fumapress/core';
 
 const FONT_LINKS: HeadTag[] = [
@@ -51,6 +52,7 @@ document.addEventListener('astro:before-swap', ({ from, to }) => {
 });
 document.addEventListener('astro:after-swap', () => { document.documentElement.style.overflowAnchor = scrollY < Math.floor(history.state?.scrollY ?? 0) ? '' : 'none'; });}`,
   },
+  { tag: 'script', attrs: {}, children: SEARCH_KEYS },
 ];
 
 // Managed slugs carry the `docs` base; the seo helpers expect slugs without it.
