@@ -479,6 +479,10 @@ a[href^='/docs/v'] p + p {
 }
 
 @media print {
+  :root {
+    color-scheme: light !important;
+  }
+  .wallpaper,
   #nd-subnav,
   [data-toc-popover],
   #nd-page > h1 + p + div,
@@ -486,8 +490,11 @@ a[href^='/docs/v'] p + p {
   #nd-page figure.shiki button {
     display: none !important;
   }
-  :is(main, #nd-page),
-  :is(main, #nd-page) * {
+  html,
+  body,
+  body *:not(img, video, svg, svg *),
+  body *::before {
+    background: none !important;
     color: #111 !important;
   }
 }
