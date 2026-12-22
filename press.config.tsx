@@ -25,6 +25,12 @@ const FONT_LINKS: HeadTag[] = [
 // Managed slugs carry the `docs` base; the seo helpers expect slugs without it.
 const seoSlugs = (slugs: readonly string[]) => (slugs[0] === 'docs' ? slugs.slice(1) : slugs);
 
+// Components are indexed as their source. Search shows that as it is, so keep the caption of a clip and the text of a callout.
+const plainContent = <T extends { content: string }>(item: T): T => ({
+  ...item,
+  content: item.content.replace(/^<\w+(?:.*? caption="([^"]*)")?[^>]*>(?:([^]*)<\/\w+>)?$/, '$1$2'),
+});
+
 function DocsFooter({ githubUrl }: { githubUrl?: string }) {
   return (
     <footer className="mt-14 border-t border-fd-border/60 pt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -101,6 +107,16 @@ export const app = createPress(docsSource).plugins(docsFooterPlugin);
 export default app.config({
   preset: recommendedPreset({
     ogImage: false,
+    search: {
+      // Every older version repeats the same pages, so with them in, one page is listed again and again without its version.
+      async buildIndex(page) {
+        const index = { id: page.url, url: page.url };
+        if (isFrozen(seoSlugs(page.slugs))) return { ...index, title: '', structuredData: { headings: [], contents: [] } };
+        const { title, description } = await this.getPageData(page);
+        const { headings = [], contents = [] } = (await this.getPageStructuredData(page)) ?? {};
+        return { ...index, title, description, structuredData: { headings, contents: contents.map(plainContent).filter((c) => c.content) } };
+      },
+    },
     robots: { rules: [{ userAgent: '*', allow: '/', disallow: '/api/' }] },
     sitemap: {
       async getEntry(page) {

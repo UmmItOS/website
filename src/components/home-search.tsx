@@ -70,7 +70,7 @@ export function HomeSearch() {
       navigate={navigate}
       theme={{ forcedTheme: 'dark', defaultTheme: 'dark', enableSystem: false }}
       search={{
-        options: { type: 'static' },
+        options: { type: 'static', api: '/api/search.json' },
         hotKey: [{ display: VIM_ICON, key: '/' }],
       }}
     >
