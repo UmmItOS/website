@@ -131,7 +131,7 @@ export default app.config({
   }),
   site: {
     name: 'UmmItOS Docs',
-    git: { user: 'UmmItOS', repo: 'www', branch: 'master' },
+    git: { user: 'UmmItOS', repo: 'website', branch: 'master' },
   },
   head({ page }) {
     if (!page) return FONT_LINKS;
