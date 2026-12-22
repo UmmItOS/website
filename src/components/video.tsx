@@ -48,8 +48,9 @@ export function Video({
     sync();
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
     const io = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return el.pause();
+      // A busy computer hands over several at once, oldest first.
+      (entries) => {
+        if (!entries.at(-1)?.isIntersecting) return el.pause();
         if (reduced.matches || userPaused.current) return;
         el.play().catch(() => {});
       },
@@ -92,7 +93,7 @@ export function Video({
           {webm && <source src={webm} type="video/webm" />}
           <source src={mp4} type="video/mp4" />
         </video>
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end bg-gradient-to-t from-fd-card/70 to-transparent p-3 pt-12 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100 group-data-[playing=false]:opacity-100 motion-reduce:transition-none">
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end bg-gradient-to-t from-fd-card/70 to-transparent p-3 pt-12 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100 group-data-[playing=false]:opacity-100 motion-reduce:transition-none [@media(hover:none)]:opacity-100">
           <div className="pointer-events-auto flex w-full items-center gap-3 rounded-full bg-fd-card/80 px-2 py-1 text-xs text-fd-foreground">
             <button
               type="button"
