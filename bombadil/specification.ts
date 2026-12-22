@@ -1,12 +1,11 @@
-import { always, eventually, now } from '@antithesishq/bombadil';
-import { actions, extract, weighted } from '@antithesishq/bombadil/browser';
+import { always, next, now } from '@antithesishq/bombadil';
+import { actions, extract, registerCustomAction, weighted } from '@antithesishq/bombadil/browser';
 import { clicks, hovers, inputs, navigation, scroll, viewports } from '@antithesishq/bombadil/browser/defaults/actions';
 
 export { noConsoleErrors, noHttpErrorCodes } from '@antithesishq/bombadil/browser/defaults/properties';
 
 const errors = extract((state) => state.errors.uncaughtExceptions.map((e) => `${e.text} ${e.remote_object?.description ?? ''}`.slice(0, 300)));
 // The page still comes out right after these, which the properties below check.
-// Left out on purpose: `removeChild`. Opening the "Open" menu just as the page changes can leave the menu on the next page (upstream, rare).
 const harmless = [
   // Clicks that come faster than the page starts up. React then draws the component afresh.
   // shortcut: a real difference between the built page and the browser gives 418 too, and a pass does not rule that out.
@@ -17,7 +16,10 @@ const harmless = [
 /** No error in the page, apart from the harmless ones above. */
 export const noUnknownErrors = always(() => errors.current.every((e) => harmless.some((known) => known.test(e))));
 
-const searchOpen = extract(({ document }) => document.activeElement?.matches('[role="dialog"] input') ?? false);
+const search = extract(({ document }) => ({ typing: document.activeElement?.matches('[role="dialog"] input') ?? false, open: Boolean(document.querySelector('[role="dialog"] input')), results: Boolean(document.querySelector('[role="dialog"] [role="option"]')) }));
+const SLASH = 191;
+// Clicks always move on, so now and then the reader stays. Without this hardly any state shows a page that has been here for long.
+const stay = registerCustomAction('stay', (_, window) => new Promise((done) => window.setTimeout(done, 2000)));
 
 export const browse = weighted([
   [20, clicks],
@@ -25,12 +27,19 @@ export const browse = weighted([
   [4, navigation],
   [2, hovers],
   [2, viewports],
+  // A phone, upright and on its side. The action above never gets as narrow or as low.
+  [1, actions(() => [{ SetViewport: { width: [335, 430], height: [560, 930] } }, { SetViewport: { width: [560, 767], height: [320, 430] } }])],
   [2, inputs],
-  // Random text finds nothing, so half of the searches use letters that the docs are full of.
-  [2, actions(() => (searchOpen.current ? [{ TypeText: { text: { Regexp: '(in|up|sh|ke|wa)[a-z]{0,2}' } } }] : []))],
+  // Random text finds nothing, so most of the searches use letters that the docs are full of.
+  [6, actions(() => (search.current.typing && !search.current.results ? [{ TypeText: { text: { Regexp: '(in|up|sh|ke|wa)[a-z]{0,2}' } } }] : []))],
+  [2, actions(() => [{ PressKey: { code: SLASH } }])],
+  [2, actions(() => [stay()])],
 ]);
 
-const page = extract(({ document, window }) => {
+// What the run sees now, and since when by the page's own clock. This lives as long as the document.
+let view = { of: '', since: 0, loading: false };
+let raced = false;
+const page = extract(({ document, window, lastAction }) => {
   const here = window.location.pathname.replace(/\/$/, '');
   const name = (e: Element | null | undefined) => {
     const copy = e?.cloneNode(true) as Element | undefined;
@@ -39,10 +48,20 @@ const page = extract(({ document, window }) => {
   };
   const row = [...document.querySelectorAll('#nd-sidebar a')].find((a) => a.getAttribute('href') === here);
   const title = document.querySelector('#nd-page h1');
+  const loading = 'loading' in document.documentElement.dataset;
+  const fading = Boolean(document.activeViewTransition);
+  const of = `${here} ${loading} ${fading} ${window.innerWidth}`;
+  const clock = window.performance.now();
+  const travelled = lastAction === 'Back' || lastAction === 'Forward';
+  // shortcut: Back some 20 ms after a click on a link leaves Astro's router with the address of one page and the text of another. No reader is that fast, so the run ignores this document from then on. Drop it when Astro has fixed that.
+  raced ||= travelled && view.loading;
+  // Back and Forward can bring a page from the browser's memory, where its clock went on.
+  if (view.of !== of || travelled) view = { of, since: clock, loading };
   return {
-    path: here,
-    // A resize at the very start of a fade makes Chromium hold the old picture for four seconds. That is its own bug, a bare page does it too.
-    moving: 'loading' in document.documentElement.dataset || Boolean(document.activeViewTransition),
+    raced,
+    rested: clock - view.since,
+    loading,
+    fading,
     listed: Boolean(row),
     active: [...document.querySelectorAll('#nd-sidebar a[data-active="true"]')].map((a) => a.getAttribute('href')).join() === here,
     title: name(row) === name(title),
@@ -50,25 +69,45 @@ const page = extract(({ document, window }) => {
   };
 });
 const width = extract(({ document }) => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
-/** No page scrolls sideways, at any width. The picture of a fade also covers the scrollbar, so it counts only when the fade is over. */
-export const pageFitsTheWindow = always(() => page.current.moving || width.current[0] <= width.current[1]);
+/** No page scrolls sideways, at any width. The picture of a fade also covers the scrollbar, so it counts only when the fade is over. After a resize the sidebar slides for 0.2 s. */
+export const pageFitsTheWindow = always(() => page.current.rested < 500 || page.current.fading || width.current[0] <= width.current[1]);
 
-/** Never wrong for a whole second, on a page that has loaded and has no fade between pages running. */
-const soon = (right: () => boolean) =>
-  always(() => {
-    const { path } = page.current;
-    return eventually(() => right() || page.current.moving || page.current.path !== path).within(1, 'seconds');
-  });
+/**
+ * Right in every state in which the page has been here for a while. So a violation is a wrong state that was seen, never a gap between two states, which are more than a second apart on a busy computer.
+ * A slow computer needs up to 0.8 s, because the address changes before React draws the page.
+ */
+const settled = (right: () => boolean) => always(() => page.current.raced || page.current.rested < 1500 || page.current.loading || page.current.fading || right());
 /** The sidebar marks the page in the address bar, and only that one. */
-export const sidebarMarksThisPage = soon(() => !page.current.listed || page.current.active);
+export const sidebarMarksThisPage = settled(() => !page.current.listed || page.current.active);
 /** The title is the one that the sidebar gives this page. */
-export const titleIsOfThisPage = soon(() => !page.current.listed || page.current.title);
+export const titleIsOfThisPage = settled(() => !page.current.listed || page.current.title);
 /** The fade between pages never leaves a page hidden. */
-export const pageAppears = soon(() => page.current.seen);
+export const pageAppears = settled(() => page.current.seen);
 
-const loading = extract(({ document }) => 'loading' in document.documentElement.dataset);
-/** The loading bar goes away. */
-export const loadingEnds = always(now(() => loading.current).implies(eventually(() => !loading.current).within(10, 'seconds')));
+/** The loading bar goes away. The site is on this machine, so no page takes long to arrive. */
+export const loadingEnds = always(() => page.current.rested < 1500 || !page.current.loading);
+
+const parts = extract(({ document, window }) => {
+  const seen = (e: Element) => e.checkVisibility({ visibilityProperty: true }) && e.getClientRects().length > 0;
+  const results = document.querySelector('[role="dialog"]:has([role="option"])') as HTMLElement | null;
+  return {
+    dialog: [...document.querySelectorAll('[role="dialog"]')].some(seen),
+    says: [...document.querySelectorAll('[aria-haspopup="dialog"][aria-expanded="true"]')].some(seen),
+    end: results ? results.offsetTop + results.offsetHeight : 0,
+    height: window.innerHeight,
+    // Only a mouse can hover, so a touch screen has no other way to the controls.
+    controls: !window.matchMedia('(hover: none)').matches || [...document.querySelectorAll('[data-clip] button')].every((e) => window.getComputedStyle(e.parentElement!.parentElement!).opacity === '1'),
+  };
+});
+/** A button that says its menu or search is open has one on the page, also after Back. */
+export const openIsSeen = always(() => !parts.current.says || parts.current.dialog);
+/** The search ends inside the window. The page behind it is locked, so nobody can get to results below. */
+export const resultsCanBeReached = always(() => parts.current.end <= parts.current.height);
+/** A clip on a touch screen shows its controls. */
+export const clipHasControls = settled(() => parts.current.controls);
+const pressed = extract(({ lastAction }) => (typeof lastAction === 'object' && lastAction && 'PressKey' in lastAction ? lastAction.PressKey.code : 0));
+/** `/` opens the search, and is a letter like any other in it. */
+export const slashIsALetter = always(now(() => search.current.typing).implies(next(() => pressed.current !== SLASH || search.current.open)));
 
 const clips = extract(({ document }) =>
   [...document.querySelectorAll('.screen')].map((screen) => ({
