@@ -1,4 +1,5 @@
 ---
+import { Download, Keyboard, LayoutDashboard, Package } from 'lucide-react';
 import Layout from '@/layouts/Layout.astro';
 import Icon from '@/components/Icon.astro';
 import { Video } from '@/components/video';
@@ -64,11 +65,35 @@ const readout = [
   },
 ];
 
+// The installer, as script/misc/_tui.sh and lib/install-flow.sh in the UmmItOS repo draw it. The banner is drawn as lines, because the web font has no box characters.
+const banner = [
+  ['#5003c0', '╦ ╦╔╦╗╔╦╗╦╔╦╗╔═╗╔═╗'],
+  ['#8d54df', '║ ║║║║║║║║ ║ ║ ║╚═╗'],
+  ['#c9a5fe', '╚═╝╩ ╩╩ ╩╩ ╩ ╚═╝╚═╝'],
+];
+const strokes: Record<string, string> = {
+  '═': 'M0 5h6M0 7h6', '║': 'M2 0v12M4 0v12',
+  '╔': 'M6 5H2v7M6 7H4v5', '╗': 'M0 5h4v7M0 7h2v5',
+  '╚': 'M2 0v7h4M4 0v5h2', '╝': 'M4 0v7H0M2 0v5H0',
+  '╦': 'M0 5h6M0 7h2v5M6 7H4v5', '╩': 'M0 7h6M0 5h2V0M6 5H4V0',
+};
+const installSteps = [
+  ['Main packages', 'Hyprland, Quickshell, the apps'],
+  ['GPU packages', 'AMD and Intel graphics drivers'],
+  ['Laptop packages', 'Not a laptop', 'n/a'],
+  ['SF Pro font', 'Apple SF Pro, downloaded from Apple'],
+  ['oh-my-zsh', 'zsh framework and plugins'],
+  ['Dotfiles', 'Configs and scripts, asks first'],
+  ['Login screen', 'greetd and the UmmItOS greeter'],
+];
+const picked = installSteps.filter(([, , tag]) => !tag).map(([label]) => label);
+const tick = '✔\uFE0E';
+
 const quickLinks = [
-  { href: '/docs/Installation', title: 'Installation', description: 'Get UmmItOS up and running' },
-  { href: '/docs/configuration', title: 'Configuration', description: 'Customize your environment' },
-  { href: '/docs/configuration/keybindings', title: 'Keybindings', description: 'Master the shortcuts' },
-  { href: '/docs/Packages', title: 'Packages', description: 'Included software overview' },
+  { href: '/docs/Installation', Icon: Download, title: 'Installation', description: 'Get UmmItOS up and running' },
+  { href: '/docs/configuration', Icon: LayoutDashboard, title: 'Configuration', description: 'Customize your environment' },
+  { href: '/docs/configuration/keybindings', Icon: Keyboard, title: 'Keybindings', description: 'Master the shortcuts' },
+  { href: '/docs/Packages', Icon: Package, title: 'Packages', description: 'Included software overview' },
 ];
 ---
 
@@ -88,33 +113,31 @@ const quickLinks = [
     is:inline
     set:html={JSON.stringify(HOME_JSON_LD).replace(/</g, '\\u003c')}
   />
+  <link slot="head" rel="preload" as="image" href="/ummitos-wallpaper-carousel-poster.jpg" fetchpriority="high" />
   <main class="flex flex-1 flex-col overflow-x-clip bg-fd-background text-fd-foreground">
     <section class="relative isolate -mt-14 pt-14">
-      <img
-        src="/harbour.avif"
-        alt=""
-        width="2560"
-        height="1440"
-        fetchpriority="high"
-        class="wallpaper absolute inset-0 -z-10 size-full object-cover"
-      />
+      <div class="wallpaper absolute inset-0 -z-10">
+        <img src="/harbour.avif" alt="" width="2560" height="1440" fetchpriority="high" class="size-full object-cover" />
+        {/* The light over the water, in purple. */}
+        <div class="absolute inset-0 bg-(--ummit-accent) mix-blend-hue"></div>
+      </div>
       <div class="col grid items-center gap-x-14 gap-y-12 py-14 lg:grid-cols-[5fr_7fr] lg:py-24">
         <div>
-          <h1 class="mb-6 text-5xl leading-[1.05] tracking-tight xl:text-6xl">
+          <h1 class="mb-6 text-[clamp(2rem,10.6vw,3rem)] leading-[1.05] tracking-tight lg:text-[2.8rem] xl:text-6xl">
             Built for power users
-            <span class="block text-[#cdc1ff]">and Purple enthusiasts</span>
+            <span class="block text-(--ummit-accent-2)">and Purple enthusiasts</span>
           </h1>
-          <p class="mb-9 max-w-[52ch] text-lg leading-relaxed text-white/85">{HOME_DESCRIPTION}</p>
+          <p class="mb-9 max-w-[52ch] text-lg leading-relaxed text-fd-foreground">{HOME_DESCRIPTION}</p>
           <div class="flex flex-wrap gap-3">
-            <a href="/docs/Installation" class="rounded-full bg-white px-7 py-3 font-semibold text-[#141423] transition-colors hover:bg-[#cdc1ff]">
+            <a href="/docs/Installation" class="flex-auto rounded-full bg-fd-foreground px-7 py-3 text-center font-semibold text-fd-primary-foreground transition-colors hover:bg-(--ummit-accent-2) sm:flex-none lg:px-5 xl:px-7">
               Install UmmItOS
             </a>
-            <a href="/docs" class="rounded-full border border-white/35 px-7 py-3 font-semibold transition-colors hover:bg-white/15">
+            <a href="/docs" class="flex-auto rounded-full px-7 py-3 text-center font-semibold inset-ring inset-ring-white/35 transition-colors hover:bg-white/15 sm:flex-none lg:px-5 xl:px-7">
               Read Documentation
             </a>
           </div>
-          <p class="mt-9 flex flex-wrap gap-x-5 gap-y-1 font-mono text-sm text-white/75">
-            <a href="https://github.com/UmmItOS/UmmItOS/releases/latest" target="_blank" rel="noopener noreferrer" class="text-[#86efac] hover:underline">
+          <p class="mt-9 flex flex-wrap gap-x-5 gap-y-1 font-mono text-sm text-fd-muted-foreground">
+            <a href="https://github.com/UmmItOS/UmmItOS/releases/latest" target="_blank" rel="noopener noreferrer" class="-my-1 py-1 text-(--ummit-accent-2) hover:underline">
               {version}
             </a>
             <span>Arch Linux</span>
@@ -126,7 +149,7 @@ const quickLinks = [
           {shortcuts.map(({ clip, keys, name }, i) => (
             <>
               <input type="radio" name="shortcut" id={clip} checked={i === 0} class="sr-only" />
-              <label for={clip} class="cursor-pointer rounded-md text-center text-sm text-white/75 select-none">
+              <label for={clip} class="cursor-pointer rounded-md text-center text-sm text-fd-foreground select-none">
                 <span class="mb-2 flex justify-center gap-1">{keys.map((key) => <kbd>{key}</kbd>)}</span>
                 {name}
               </label>
@@ -142,10 +165,10 @@ const quickLinks = [
       </div>
     </section>
 
-    <section class="col py-14 md:py-20">
-      <h2 class="mb-10">Hyprland tiles the windows. One shell draws the rest.</h2>
+    <section class="col relative py-14 md:py-20">
+      <h2 class="mb-10"><span class="inline-block">Hyprland tiles the windows.</span> <span class="inline-block">One shell draws the rest.</span></h2>
       <div class="win">
-        <div class="terminal p-6 font-mono text-sm md:p-10">
+        <div data-fastfetch class="terminal p-6 font-mono text-sm md:p-10">
           <p class="mb-8"><span class="text-[#86efac]">❯</span> fastfetch</p>
           <div class="grid items-center gap-10 lg:grid-cols-[4fr_7fr] lg:gap-16">
             <img src="/ummitos-pixel-logo.png" alt="" width="47" height="48" class="pixelated mx-auto aspect-[47/48] w-40 lg:w-full lg:max-w-90" />
@@ -157,9 +180,9 @@ const quickLinks = [
                   <h3>{name}</h3>
                   <dl>
                     {rows.map(([key, value]) => (
-                      <div class="grid grid-cols-[6.5rem_1fr]">
+                      <div class="grid grid-cols-[5.25rem_1fr] sm:grid-cols-[6.5rem_1fr]">
                         <dt>{key}</dt>
-                        <dd>{value}</dd>
+                        <dd class="break-keep">{value}</dd>
                       </div>
                     ))}
                   </dl>
@@ -175,27 +198,72 @@ const quickLinks = [
       <h2 class="mb-10">One command installs it</h2>
       <div class="win flex flex-wrap items-center gap-4 p-4 font-mono md:p-5">
         <p class="min-w-0 flex-1 basis-60 text-sm wrap-anywhere lg:text-lg">
-          <span class="text-[#86efac] select-none">❯</span> <code class="select-all">{installCommand}</code>
+          <span class="text-fd-primary select-none">❯</span>{' '}
+          <code class="select-all">{installCommand.split(/(?<=[^/]\/)(?=[^/])/).map((part, i) => <>{i > 0 && <wbr />}{part}</>)}</code>
         </p>
         <button
           type="button"
           value={installCommand}
-          onclick="navigator.clipboard.writeText(this.value).then(() => { this.textContent = 'Copied' })"
-          class="cursor-pointer rounded-xl bg-(--ummit-accent) px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#6a1fe0]"
+          onclick="navigator.clipboard.writeText(this.value).then(() => { this.textContent = 'Copied'; setTimeout(() => { this.textContent = 'Copy' }, 2000) })"
+          class="min-w-24 cursor-pointer rounded-full bg-(--ummit-accent) px-5 py-3 text-sm font-semibold transition-colors hover:bg-fd-primary hover:text-fd-primary-foreground"
         >
           Copy
         </button>
       </div>
       <div class="mt-10 grid items-center gap-x-14 gap-y-8 lg:grid-cols-[7fr_5fr]">
-        <div class="win">
-          <img
-            src="/docs-installer.png"
-            alt="The installer checklist: main packages, GPU packages, laptop packages, SF Pro font, oh-my-zsh, dotfiles and login screen"
-            width="1613"
-            height="1008"
-            loading="lazy"
-            class="block w-full"
-          />
+        <div
+          class="win @container"
+          role="img"
+          aria-label="The installer checklist: main packages, GPU packages, laptop packages, SF Pro font, oh-my-zsh, dotfiles and login screen"
+        >
+          <div class="tui font-mono text-[clamp(11px,3.6cqi,13px)] leading-[1.3] @lg:text-[clamp(11px,1.98cqi,15px)]" aria-hidden="true">
+            <div>
+              <svg id="banner" class="mx-auto mb-[1lh] h-[3lh]" viewBox="0 0 114 36" fill="none">
+                {banner.map(([color, line], y) => [...line].map((char, x) => <path d={strokes[char]} stroke={color} transform={`translate(${x * 6} ${y * 12})`} />))}
+              </svg>
+              <p class="font-bold">What should be installed?</p>
+              <fieldset>
+                <legend>Install</legend>
+                {installSteps.map(([label, description, tag], i) => (
+                  <p class:list={['row', { selected: i === 0 }]}>
+                    <span>{i === 0 && '❯'}</span>
+                    <span class={tag ? 'text-fd-muted-foreground' : 'text-fd-primary'}>[<i class="inline-block w-[1ch] not-italic">{!tag && tick}</i>]</span>
+                    <span>{label}</span>
+                    <span class={`hidden @lg:inline ${i ? 'text-fd-muted-foreground' : 'text-fd-foreground'}`}>{description}</span>
+                    <span class="text-fd-muted-foreground">{tag}</span>
+                  </p>
+                ))}
+              </fieldset>
+              <p class="text-fd-muted-foreground">↑/↓ move · space tick · a all/none · enter install · q quit</p>
+            </div>
+            <div class="from" style="--from: 1">
+              <div class="log">
+                {picked.map((label, i) => (
+                  <div class="from h-[6lh] pt-[1lh]" style={`--from: ${i + 1}`}>
+                    <p class="font-bold text-fd-primary">▌ <span class="text-fd-foreground">Step {i + 1}/{picked.length}</span>&nbsp; {label}</p>
+                    <p class="rule" />
+                    <p class="spinner relative text-fd-primary"><span class="from absolute inset-y-0 -left-[1ch] bg-fd-card pl-[1ch] text-(--ummit-accent-2)" style={`--from: ${i + 2}`}>{tick} {label} finished</span></p>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div class="from" style="--from: 7">
+              <svg class="mx-auto mb-[1lh] h-[3lh]" viewBox="0 0 114 36" fill="none"><use href="#banner" /></svg>
+              <p class="font-bold text-(--ummit-accent-2)">Installed. Reboot to start the desktop</p>
+              <fieldset>
+                <legend>Results</legend>
+                {picked.map((label) => <p class="row"><span class="text-(--ummit-accent-2)">{tick}</span>{label}</p>)}
+              </fieldset>
+              <fieldset class="py-0!">
+                <legend>What next?</legend>
+                <p class="row"><span />Reboot now</p>
+                <p class="row"><span />Change the selection</p>
+                <p class="row selected"><span>❯</span>Exit</p>
+              </fieldset>
+              <p class="text-fd-muted-foreground">After the reboot: ./post-install.sh --start-config</p>
+              <p class="text-fd-muted-foreground">↑/↓ move · enter choose · q exit</p>
+            </div>
+          </div>
         </div>
         <div class="max-w-[52ch] text-lg leading-relaxed text-fd-muted-foreground">
           <p class="mb-4">
@@ -204,7 +272,7 @@ const quickLinks = [
           <p class="mb-6">
             It finds your GPU, knows when it runs on a laptop, and asks before it replaces your dotfiles.
           </p>
-          <a href="/docs/Installation" class="font-medium text-fd-primary underline-offset-4 hover:underline">
+          <a href="/docs/Installation" class="inline-block py-1.5 font-medium text-(--ummit-accent-2) underline-offset-4 hover:underline">
             Read the installation guide
           </a>
         </div>
@@ -225,19 +293,15 @@ const quickLinks = [
 
     <section class="col py-14 md:py-20">
       <h2 class="mb-10">Explore the documentation</h2>
-      <ul class="divide-y divide-fd-border border-y border-fd-border">
-        {quickLinks.map(({ href, title, description }) => (
-          <li>
-            <a href={href} class="group flex items-center gap-x-6 py-5 transition-colors hover:text-fd-primary">
-              <span class="grid flex-1 gap-x-6 sm:grid-cols-[14rem_1fr]">
-                <span class="text-lg font-semibold">{title}</span>
-                <span class="self-center text-fd-muted-foreground">{description}</span>
-              </span>
-              <Icon name="mdi:arrow-right" size={20} class="shrink-0 transition-transform group-hover:translate-x-1" />
-            </a>
-          </li>
+      <div class="tiles">
+        {quickLinks.map(({ href, Icon: TileIcon, title, description }, i) => (
+          <a href={href} class="win tile" style={`--delay: ${i * 2.5}rem`}>
+            <TileIcon size={28} color="var(--ummit-accent-2)" aria-hidden="true" />
+            <h3>{title}</h3>
+            <p>{description}</p>
+          </a>
         ))}
-      </ul>
+      </div>
     </section>
 
     <footer class="border-t border-fd-border py-8">
@@ -245,21 +309,21 @@ const quickLinks = [
         <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
           <span>
             © {year}{' '}
-            <a href={AUTHOR.url} target="_blank" rel="noopener noreferrer me" class="transition-colors hover:text-fd-foreground">
+            <a href={AUTHOR.url} target="_blank" rel="noopener noreferrer me" class="py-1.5 transition-colors hover:text-fd-foreground">
               {AUTHOR.name}
             </a>
           </span>
-          <a href="https://github.com/UmmItOS/UmmItOS/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-fd-foreground">
+          <a href="https://github.com/UmmItOS/UmmItOS/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" class="py-1.5 transition-colors hover:text-fd-foreground">
             AGPL-3.0
           </a>
           <span>Last built {buildTime}</span>
         </div>
         <div class="flex items-center gap-4">
-          <a href="https://github.com/UmmItOS" target="_blank" rel="noopener noreferrer" class="flex items-center gap-1.5 transition-colors hover:text-fd-foreground">
+          <a href="https://github.com/UmmItOS" target="_blank" rel="noopener noreferrer" class="flex items-center gap-1.5 py-1.5 transition-colors hover:text-fd-foreground">
             <Icon name="mdi:github" size={16} />
             GitHub
           </a>
-          <a href="https://docs.ummit.dev" target="_blank" rel="noopener noreferrer" class="flex items-center gap-1.5 transition-colors hover:text-fd-foreground">
+          <a href="/docs" class="flex items-center gap-1.5 py-1.5 transition-colors hover:text-fd-foreground">
             <Icon name="mdi:book-open-outline" size={16} />
             Docs
           </a>
@@ -278,7 +342,8 @@ const quickLinks = [
   }
 
   h1,
-  h2 {
+  h2,
+  .tile h3 {
     font-family: var(--font-eb-garamond);
     font-weight: 400;
     text-wrap: balance;
@@ -296,24 +361,90 @@ const quickLinks = [
 
   /* A Hyprland window: border size, radius, colours and the opening curve come from configs/hypr in the UmmItOS repo. */
   .win {
-    overflow: hidden;
-    border: 3px solid #24273a;
+    /* Not `hidden`: that makes a scroll container, and the timelines inside would follow it instead of the page. */
+    overflow: clip;
+    min-width: 0;
+    border: 3px solid var(--color-fd-secondary);
     border-radius: 20px;
     background: var(--color-fd-card);
   }
 
-  .win:hover,
   .win:focus-within,
   .screen {
     border-color: transparent;
     background:
       linear-gradient(var(--color-fd-card) 0 0) padding-box,
-      linear-gradient(45deg, #a594f9, #cdc1ff, #24273a, #8aadf4) border-box;
+      var(--active-border);
+  }
+
+  /* Tiled as Hyprland does it: each window takes half of the space that is left. */
+  .tiles {
+    display: grid;
+    gap: 14px;
+  }
+
+  .tile {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: 12rem;
+    padding: 1.75rem;
   }
 
   /* kitty is see-through on the desktop, so the wallpaper shows faintly here too. */
   .terminal {
-    background: linear-gradient(#0f0f1ae0 0 0), url('/harbour.avif') center / cover;
+    background:
+      linear-gradient(#0f0f1ac7 0 0),
+      linear-gradient(var(--ummit-accent) 0 0),
+      url('/harbour.avif') center / cover;
+    background-blend-mode: normal, hue, normal;
+  }
+
+  .tile::before {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(#0d0d1666, #0d0d16d9 85%),
+      linear-gradient(var(--ummit-accent) 0 0),
+      url('/harbour.avif') 58% 80% / auto 230%;
+    background-blend-mode: normal, hue, normal;
+    transition: opacity 0.2s;
+    content: '';
+  }
+
+  .tile:hover {
+    background: var(--ummit-accent);
+  }
+
+  .tile:hover::before {
+    opacity: 0.7;
+  }
+
+  .tile h3 {
+    margin: 0.75rem 0 0.25rem;
+    font-size: 2rem;
+    line-height: 1.1;
+  }
+
+  @media (min-width: 64rem) {
+    .tiles {
+      grid-template: repeat(2, 15rem) / 2fr 1fr 1fr;
+    }
+
+    .tile:first-child {
+      grid-row: span 2;
+    }
+
+    .tile:nth-child(2) {
+      grid-column: span 2;
+    }
+
+    .tile:first-child h3 {
+      font-size: 3.25rem;
+    }
   }
 
   .screen {
@@ -346,40 +477,34 @@ const quickLinks = [
     border-radius: 0;
   }
 
-  /* Without its metadata a video is 2:1, and these load none until they play. */
-  .screen :global(video) {
-    aspect-ratio: 8 / 5;
-  }
-
   kbd {
     padding: 0.15rem 0.5rem;
     border-radius: 6px;
     background: var(--color-fd-secondary);
-    box-shadow:
-      inset 0 0 0 1px #a594f94d,
-      0 3px 0 #a594f94d;
-    font: 500 0.8rem/1.4 var(--font-mono);
+    font: 500 0.8rem/1.4 var(--default-font-family);
     color: var(--color-fd-foreground);
-    transition: translate 0.1s;
   }
 
-  label:hover {
-    color: #fff;
+  /* Above the glow of the window while that opens. */
+  label {
+    position: relative;
+    z-index: 1;
+  }
+
+  label:hover kbd {
+    background: var(--color-fd-primary);
+    color: var(--color-fd-primary-foreground);
   }
 
   input:focus-visible + label {
-    outline: 2px solid #cdc1ff;
+    outline: 2px solid var(--color-fd-ring);
     outline-offset: 6px;
   }
 
-  input:checked + label {
-    color: #fff;
-  }
-
   input:checked + label kbd {
-    translate: 0 3px;
+    forced-color-adjust: none;
     background: var(--ummit-accent);
-    box-shadow: inset 0 0 0 1px #a594f9;
+    color: var(--color-fd-foreground);
   }
 
   input:checked + label + .screen {
@@ -409,5 +534,152 @@ const quickLinks = [
 
   .group-box :is(h3, dt) {
     color: var(--group);
+  }
+
+  /* --step is where the install is: 0 the checklist, 1 to 6 the step that runs, 7 the results. Everything in the window follows from it. */
+  @property --step {
+    syntax: '<number>';
+    inherits: true;
+    initial-value: 0;
+  }
+
+  .tui {
+    display: grid;
+    color: var(--color-fd-foreground);
+  }
+
+  .tui > div {
+    grid-area: 1 / 1;
+    isolation: isolate;
+    overflow: clip;
+    height: 26lh;
+    padding: 1lh max(0.6rem, 50% - 36ch);
+    background: var(--color-fd-card);
+  }
+
+  .from {
+    opacity: clamp(0, (var(--step) - var(--from)) * 1000 + 1, 1);
+  }
+
+  .tui fieldset {
+    min-width: 0;
+    margin-block: 1lh;
+    padding-block: 1lh;
+    border: 1px solid var(--color-fd-primary);
+  }
+
+  .tui legend {
+    margin-left: 1ch;
+    padding-inline: 1ch;
+    font-weight: 700;
+    color: var(--color-fd-primary);
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 3ch 4ch 17ch 1fr 6ch;
+    padding-left: 1ch;
+    white-space: nowrap;
+  }
+
+  .selected {
+    background: var(--ummit-accent);
+    font-weight: 700;
+    color: var(--color-fd-foreground);
+  }
+
+  /* A step is six lines and the window has room for four, so from the fifth on the older ones move up. */
+  .log {
+    translate: 0 calc(min(0, 4 - round(down, var(--step), 1)) * 6lh);
+    transition: translate 0.25s;
+  }
+
+  .rule {
+    width: 40ch;
+    max-width: 100%;
+    height: 1lh;
+    margin-bottom: 1lh;
+    background:
+      linear-gradient(var(--color-fd-primary) 0 0) 0 50% / clamp(0%, (var(--step) - var(--from)) * 100%, 100%) 3px no-repeat,
+      linear-gradient(var(--color-fd-muted-foreground) 0 0) 0 50% / 100% 1px no-repeat;
+  }
+
+  .spinner::before {
+    display: inline-block;
+    content: '|';
+  }
+
+  @keyframes rise {
+    from {
+      translate: 0 2rem;
+      scale: 0.96;
+    }
+  }
+
+  @keyframes lag {
+    to {
+      translate: 0 25vh;
+    }
+  }
+
+  @keyframes draw {
+    from {
+      clip-path: inset(0 0 calc(100% - 1rem) 0);
+    }
+  }
+
+  @keyframes install {
+    to {
+      --step: 7;
+    }
+  }
+
+  @keyframes turn {
+    to {
+      rotate: 1turn;
+    }
+  }
+
+  /* Longhands, because the build folds a timeline into the `animation` shorthand, which browsers reject. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .win:not(.screen),
+      .wallpaper,
+      .group-box::before,
+      .tui {
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: view();
+      }
+
+      .win:not(.screen) {
+        animation-name: rise;
+        animation-timing-function: ease-out;
+        animation-range-start: cover var(--delay, 0rem);
+        animation-range-end: cover calc(14rem + var(--delay, 0rem));
+      }
+
+      .wallpaper {
+        animation-name: lag;
+        animation-timeline: scroll();
+        animation-range-end: 100vh;
+      }
+
+      .group-box::before {
+        animation-name: draw;
+        animation-range-end: cover 50%;
+      }
+
+      .tui {
+        animation-name: install;
+        animation-timeline: view(3.5rem 0rem);
+        animation-range-start: entry 90%;
+        animation-range-end: contain 88%;
+      }
+
+      .spinner::before {
+        animation: turn 1s steps(8) infinite;
+      }
+    }
   }
 </style>

@@ -1,39 +1,75 @@
 @import '@fumapress/astro/css/default.css';
+@import './fonts.css';
+@import './motion.css';
 
 @theme {
-  --default-font-family: 'Inter', ui-sans-system, system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --default-font-family: 'Inter', 'Inter Fallback', 'Inter Fallback Android', ui-sans-system, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'JetBrains Mono Fallback', ui-monospace, monospace;
 }
 
 :root {
-  --font-eb-garamond: 'EB Garamond', Georgia, serif;
+  --font-eb-garamond: 'EB Garamond', 'EB Garamond Fallback', 'EB Garamond Fallback Android', Georgia, serif;
   /* Dark is the only theme. Defaulting the variables here stops the light flash while Astro swaps documents before the provider re-applies the dark class. */
   color-scheme: dark;
-  /* The desktop shell's own colours, from configs/quickshell/Theme.qml in the UmmItOS repo. */
-  --ummit-accent: #5003c0;
-  --color-fd-background: #0d0d16;
-  --color-fd-foreground: #e8e8f0;
-  --color-fd-muted: #1e192d;
-  --color-fd-muted-foreground: #aeabc0;
-  --color-fd-popover: #1e192d;
-  --color-fd-popover-foreground: #e8e8f0;
-  --color-fd-card: #141423;
+  /* The site is purple only, in the purples of UmmItOS. These are from configs/quickshell/Theme.qml in the UmmItOS repo, with their name there. */
+  --ummit-accent: #5003c0; /* accent: the fill of what is selected */
+  --ummit-accent-2: #c9a5fe; /* accent2 */
+  --color-fd-primary: #ac7af5; /* accentText: icons, links and progress bars */
+  --color-fd-ring: var(--ummit-accent-2);
+  --color-fd-info: var(--color-fd-primary);
+  --color-fd-success: var(--color-fd-primary);
+  --color-fd-warning: var(--ummit-accent-2);
+  --color-fd-error: var(--ummit-accent-2);
+  --color-fd-foreground: #e8e8f0; /* fg */
   --color-fd-card-foreground: #e8e8f0;
-  --color-fd-border: #a594f929;
-  --color-fd-primary: #a78bfa;
-  --color-fd-primary-foreground: #141423;
-  --color-fd-secondary: #1e192d;
+  --color-fd-popover-foreground: #e8e8f0;
   --color-fd-secondary-foreground: #e8e8f0;
-  --color-fd-accent: #a594f924;
-  --color-fd-accent-foreground: #ffffff;
-  --color-fd-ring: #a78bfa;
-  --color-fd-overlay: #0003;
-  --color-fd-info: #8aadf4;
+  --color-fd-accent-foreground: #e8e8f0;
+  --color-fd-muted-foreground: #ffffffb3; /* dim */
+  --color-fd-card: #141423; /* bg */
+  --color-fd-popover: #1e192d; /* bgAlt */
+  --color-fd-muted: #1e192d;
+  --color-fd-secondary: #2c253e; /* bgTray */
+  --color-fd-accent: #2c253e;
+  --color-fd-border: #2c253e;
+  --color-fd-overlay: #0d0d1680;
+  --color-fd-background: #0d0d16;
+  --color-fd-primary-foreground: #141423;
+  /* The border of the active window. */
+  --active-border: linear-gradient(45deg, #ac7af5, #c9a5fe, #5003c0, #ac7af5) border-box;
+}
+
+main :is(a, button):focus-visible,
+header a:focus-visible {
+  --tw-ring-shadow: 0 0 #0000;
+  outline: 2px solid var(--color-fd-ring);
+  outline-offset: 3px;
+}
+
+/* Inside the row, because the folding groups of the menu cut off what is outside. */
+:is(#nd-sidebar, #nd-sidebar-mobile) :is(a, button, [data-id$='-viewport']):focus-visible {
+  --tw-ring-shadow: 0 0 #0000;
+  outline: 2px solid var(--color-fd-ring);
+  outline-offset: -2px;
+}
+
+/* The bar with the contents stays on top of the page here, and would cover what Shift+Tab reaches. */
+@media (max-width: 80rem) {
+  #nd-page :is(a, button) {
+    scroll-margin-top: 7rem;
+  }
+}
+
+/* The contents column comes after the article in the HTML, so its room is kept, or the article jumps to the side. */
+@media (min-width: 80rem) {
+  #nd-docs-layout:has([data-toc-popover]) {
+    --fd-toc-width: 268px;
+  }
 }
 
 ::selection {
   background: var(--ummit-accent);
-  color: #fff;
+  color: var(--color-fd-foreground);
 }
 
 code,
@@ -42,18 +78,273 @@ pre {
   font-variant-ligatures: none;
 }
 
+/* A shortcut, one cap per key as in the cheatsheet of the desktop. The " + " between the caps stays in the text for copying and screen readers. */
+kbd.keys {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  font-size: 0;
+  line-height: 0;
+}
+.keys kbd {
+  margin-right: 4px;
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
+  background: var(--color-fd-secondary);
+  box-shadow: none;
+  font: 500 0.8rem/1.4 var(--default-font-family);
+  color: var(--color-fd-foreground);
+  white-space: nowrap;
+}
+.keys kbd:last-child {
+  margin-right: 0;
+}
+#nd-page td:has(.keys) {
+  line-height: 1.75rem;
+}
+
+/* Fumadocs asks for 1.5px, which Firefox rounds down to a hairline. */
+#nd-page .prose a {
+  text-decoration-thickness: 2px;
+}
+
+#nd-page .prose h2 {
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+/* Numbered steps are joined by a line. The number looks like the workspace you are on in the bar. */
+#nd-page .prose ol {
+  padding: 0;
+  list-style: none;
+}
+#nd-page .prose ol > li {
+  position: relative;
+  margin: 0;
+  padding: 0.1rem 0 1.25rem 3rem;
+}
+#nd-page .prose ol > li::before {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: var(--ummit-accent);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--color-fd-foreground);
+  content: counter(list-item);
+}
+#nd-page .prose ol > li:not(:last-child)::after {
+  position: absolute;
+  top: 2.5rem;
+  bottom: -0.25rem;
+  left: calc(1rem - 1px);
+  width: 2px;
+  border-radius: 2px;
+  background: var(--color-fd-secondary);
+  content: '';
+}
+
+#nd-page .prose ol > li > p:first-child {
+  margin-top: 0;
+}
+#nd-page .prose ol > li > :last-child {
+  margin-bottom: 0;
+}
+
+#nd-page .prose ol > li:last-child {
+  padding-bottom: 0;
+}
+
+#nd-page .prose li::marker {
+  color: var(--color-fd-primary);
+}
+
+/* The shell draws its cards without lines, and gives the icon the only colour. */
+#nd-page [style*='--callout-color'],
+#nd-page figure.shiki,
+#nd-page .prose table,
+#nd-page a[data-card].block,
+#nd-page > div:last-child > a {
+  border-color: transparent;
+  border-radius: 16px;
+  background: var(--color-fd-popover);
+}
+#nd-page [style*='--callout-color'] {
+  padding: 1rem;
+  line-height: 1.75;
+}
+#nd-page [style*='--callout-color'] > [role='none'] {
+  display: none;
+}
+#nd-page [style*='--callout-color'] .text-fd-muted-foreground {
+  color: var(--color-fd-foreground);
+}
+
+#nd-page thead th {
+  background: none;
+  color: var(--color-fd-muted-foreground);
+}
+#nd-page tbody tr:hover {
+  background: color-mix(in srgb, var(--ummit-accent) 20%, transparent);
+}
+
+/* Under the pointer a card gets the lighter panel colour. */
+#nd-page a[data-card].block,
+#nd-page > div:last-child > a {
+  border-radius: 20px;
+  transition: background 0.2s;
+}
+#nd-page a[data-card].block:hover,
+#nd-page > div:last-child > a:hover {
+  background: var(--color-fd-secondary);
+}
+#nd-page a[data-card].block > div:first-child {
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--color-fd-primary);
+}
+#nd-page a[data-card].block > div:first-child svg {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+#nd-page a[data-card].block > h3 {
+  font-size: 1rem;
+}
+#nd-page a[data-card] astro-island > p {
+  margin: 0;
+}
+#nd-page > div:last-child svg {
+  color: var(--color-fd-primary);
+}
+
+/* Inline code: thinner boxes and more room between lines, so the boxes of two lines never touch. A long one that has to wrap keeps its box on every line. */
+#nd-page :not(pre) > code {
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--color-fd-secondary);
+  line-height: 1;
+  color: var(--ummit-accent-2);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+#nd-page .text-sm:has(code) {
+  line-height: 1.75;
+}
+
+#nd-page td code {
+  white-space: normal;
+}
+@media (min-width: 48rem) {
+  #nd-page .prose :is(th, td):first-child {
+    min-width: 8rem;
+  }
+}
+#nd-page .aspect-video > img {
+  margin: 0;
+}
+#nd-page figcaption {
+  text-wrap: balance;
+}
+
+/* The copy button gets its own gutter instead of covering the code. */
+#nd-page figure.shiki .fd-scroll-container {
+  margin-right: 2.75rem;
+}
+/* One command wraps, so all of it can be read. */
+#nd-page figure.shiki pre:not(:has(.line + .line)) {
+  width: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+/* More lines scroll, and fade at the edge until the end is reached. */
+@property --fade {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes code-edge {
+  0%,
+  80% {
+    --fade: 3rem;
+  }
+}
+@supports (animation-timeline: scroll()) {
+  #nd-page figure.shiki .fd-scroll-container {
+    mask-image: linear-gradient(90deg, #000 calc(100% - var(--fade)), transparent);
+    /* Longhands, because the build folds a timeline into the `animation` shorthand, which browsers reject. */
+    animation-name: code-edge;
+    animation-timing-function: linear;
+    animation-timeline: scroll(self inline);
+  }
+}
+@supports not selector(::-webkit-scrollbar) {
+  .fd-scroll-container {
+    scrollbar-color: var(--color-fd-primary) transparent;
+  }
+}
+
+/* Release notes come from GitHub, with headings and code of their own. */
+#nd-page details {
+  overflow-wrap: anywhere;
+}
+#nd-page details :is(h1, h2) {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1.1rem;
+}
+#nd-page details :is(h1, h2) strong {
+  font-weight: inherit;
+}
+#nd-page details li:has(> input) {
+  list-style: none;
+}
+#nd-page details pre {
+  overflow-x: auto;
+  margin: 0.75rem 0;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  background: var(--color-fd-card);
+}
+#nd-page details pre code {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+#nd-page details > div > :first-child {
+  margin-top: 0;
+}
+#nd-page details > div > :last-child {
+  margin-bottom: 0;
+}
+
+/* Text stays at a readable width. Tables, code and pictures use the full column. */
+#nd-page .prose :is(p, ul, ol):not(:is(table, figure, [style*='--callout-color'], [data-card]) *) {
+  max-width: 44rem;
+}
+
 /* Fumadocs keeps its neutral greys in the sidebar unless they are set there too. */
-.dark #nd-sidebar {
+.dark :is(#nd-sidebar, #nd-sidebar-mobile) {
   --color-fd-muted: #1e192d;
-  --color-fd-secondary: #1e192d;
-  --color-fd-muted-foreground: #aeabc0;
+  --color-fd-secondary: #2c253e;
+  --color-fd-muted-foreground: #ffffffb3;
+  background: var(--color-fd-card);
 }
 
 #nd-page > h1:not([id]) {
   font-family: var(--font-eb-garamond);
-  font-size: 2.75rem;
+  font-size: clamp(2.75rem, 5vw, 3.25rem);
   font-weight: 400;
-  line-height: 1.1;
+  line-height: 1.05;
+  text-wrap: balance;
   letter-spacing: -0.01em;
 }
 
@@ -63,37 +354,88 @@ pre {
   visibility: hidden;
 }
 
-#nd-sidebar p:not(button p) {
-  font-weight: 700;
-  font-size: 0.72rem;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--color-fd-foreground);
-  opacity: 0.85;
-}
-
-#nd-sidebar a {
+/* Rows as in the Settings window: the open page is filled with the accent. */
+:is(#nd-sidebar, #nd-sidebar-mobile) p:not(button p) {
+  font-size: 0.8rem;
+  font-weight: 500;
   color: var(--color-fd-muted-foreground);
 }
-#nd-sidebar a:hover {
+:is(#nd-sidebar, #nd-sidebar-mobile) a[data-active] {
+  border-radius: 12px;
   color: var(--color-fd-foreground);
 }
-#nd-sidebar a[data-active='true'] {
-  color: var(--color-fd-foreground);
-  font-weight: 600;
+:is(#nd-sidebar, #nd-sidebar-mobile) a[data-active]:hover {
+  background: var(--color-fd-secondary);
+}
+:is(#nd-sidebar, #nd-sidebar-mobile) a[data-active='true'] {
+  background: var(--ummit-accent);
+  font-weight: 500;
+}
+:is(#nd-sidebar, #nd-sidebar-mobile) a[data-active]::before {
+  display: none;
 }
 
-/* Base UI sizes the sidebar viewport content to its widest row, which pushes changed-page pills past the sidebar edge. */
-#nd-sidebar [data-id$='-viewport'] > div,
-#nd-sidebar-mobile [data-id$='-viewport'] > div {
+/* Base UI sizes the sidebar viewport content to its widest row, which pushes long names past the sidebar edge. */
+:is(#nd-sidebar, #nd-sidebar-mobile) [data-id$='-viewport'] > div {
   min-width: 0 !important;
   width: 100%;
 }
 
-/* The Base UI scroll root lacks the overflow clipping the Radix one had, so sidebar overflow grows the page and breaks sticky positioning. */
-#nd-sidebar .min-h-0,
-#nd-sidebar-mobile .min-h-0 {
-  overflow: hidden;
+/* The Base UI scroll root lacks the overflow clipping the Radix one had, so sidebar overflow grows the page and breaks sticky positioning. `hidden` would still let the jump to the open page scroll the first rows away for good. */
+:is(#nd-sidebar, #nd-sidebar-mobile) .min-h-0 {
+  overflow: clip;
+}
+
+/* The version menu says "Older version" on every row but the first. */
+a[href^='/docs/v'] p + p {
+  display: none;
+}
+
+/* The repository link is an icon in an empty box. Give it its name, and say what the dots mean. */
+:is(#nd-sidebar, #nd-sidebar-mobile) a[aria-label='GitHub'] {
+  flex: 1;
+  justify-content: flex-start;
+  gap: 0.5rem;
+  padding-inline: 0.5rem;
+}
+:is(#nd-sidebar, #nd-sidebar-mobile) a[aria-label='GitHub']::after {
+  content: 'GitHub';
+}
+:is(#nd-sidebar, #nd-sidebar-mobile):has([data-latest-change]) div:has(> div > a[aria-label='GitHub'])::before {
+  content: 'Changed in this version';
+  margin: 0 0 0.6rem 0.5rem;
+  padding-left: 0.9rem;
+  background: radial-gradient(circle, var(--color-fd-primary) 3px, transparent 3.5px) 0 50% / 7px 7px no-repeat;
+  font-size: 0.75rem;
+  color: var(--color-fd-muted-foreground);
+}
+
+#nd-sidebar-mobile:has([data-latest-change]) div:has(> div > a[aria-label='GitHub'])::before {
+  align-self: center;
+  margin-bottom: 0;
+}
+
+/* The position in a clip, drawn like a slider of the shell. The input is taller than the line it draws, so it is easy to hit. */
+.seek {
+  appearance: none;
+  height: 1.5rem;
+  background:
+    linear-gradient(var(--color-fd-primary) 0 0) 0 50% / var(--played) 4px no-repeat,
+    linear-gradient(var(--color-fd-secondary) 0 0) 0 50% / 100% 4px no-repeat;
+}
+.seek::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--color-fd-foreground);
+}
+.seek::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-fd-foreground);
 }
 
 /* Frosted search panel, matching the blurred page behind it. */
@@ -103,7 +445,56 @@ pre {
 }
 
 [role='dialog'].max-w-screen-sm {
-  background-color: color-mix(in oklab, var(--color-fd-popover) 72%, transparent);
+  background-color: color-mix(in srgb, var(--color-fd-card) 90%, transparent);
   backdrop-filter: blur(16px) saturate(1.6);
   -webkit-backdrop-filter: blur(16px) saturate(1.6);
+}
+[role='dialog'].max-w-screen-sm [aria-selected='true'] {
+  background: var(--ummit-accent);
+}
+
+/* The menu on the 404 page holds nothing but a second GitHub link. */
+#nd-nav button[aria-label='Toggle Menu'] {
+  display: none;
+}
+
+@media (forced-colors: active) {
+  .keys kbd {
+    border: 1px solid;
+  }
+  :is(#nd-sidebar, #nd-sidebar-mobile) a[data-active='true'],
+  #fd-search-list [aria-selected='true'] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  [data-latest-change],
+  [data-latest-change-dot],
+  .seek {
+    forced-color-adjust: none;
+  }
+  :is(#nd-sidebar, #nd-sidebar-mobile) div:has(> div > a[aria-label='GitHub'])::before {
+    forced-color-adjust: none;
+    color: CanvasText !important;
+  }
+}
+
+@media print {
+  :root {
+    color-scheme: light !important;
+  }
+  .wallpaper,
+  #nd-subnav,
+  [data-toc-popover],
+  #nd-page > h1 + p + div,
+  #nd-page > div:last-child,
+  #nd-page figure.shiki button {
+    display: none !important;
+  }
+  html,
+  body,
+  body *:not(img, video, svg, svg *),
+  body *::before {
+    background: none !important;
+    color: #111 !important;
+  }
 }

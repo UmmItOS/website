@@ -1,8 +1,15 @@
-import Markdown from 'react-markdown';
+import Markdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { shortcutKeys } from '@/lib/inline-code';
 import { getReleases } from '@/lib/releases';
 
-const ACCENT = '#a78bfa';
+const markdown: Components = {
+  code({ children }) {
+    const keys = shortcutKeys(String(children));
+    if (keys) return <kbd className="keys">{keys.map((key, i) => [i ? ' + ' : '', <kbd key={key}>{key}</kbd>])}</kbd>;
+    return <code className={String(children).length <= 30 ? 'whitespace-nowrap' : undefined}>{children}</code>;
+  },
+};
 
 function fmtDate(iso: string): string {
   return new Date(iso).toLocaleDateString('en-US', {
@@ -17,7 +24,7 @@ function firstProseParagraph(body: string): string {
   for (const p of paras) {
     const t = p.trim();
     if (t && !/^#{1,6}\s/.test(t) && !/^[-*>|]/.test(t) && !/^\d+\.\s/.test(t)) {
-      return t.replace(/\s+/g, ' ');
+      return /\n[-*] /.test(t) ? t : t.replace(/\s+/g, ' ');
     }
   }
   return '';
@@ -57,9 +64,9 @@ export async function Releases() {
           <section key={r.tag} className="relative pb-10 last:pb-0">
             <span
               aria-hidden
-              className="absolute -left-[2.05rem] top-1 size-3 rounded-full ring-4 ring-fd-background"
+              className="absolute -left-[2.16rem] top-2 size-3 rounded-full ring-4 ring-fd-background"
               style={{
-                background: isLatest ? ACCENT : 'var(--color-fd-muted-foreground)',
+                background: isLatest ? 'var(--color-fd-primary)' : 'var(--color-fd-muted-foreground)',
                 opacity: isLatest ? 1 : 0.4,
               }}
             />
@@ -69,8 +76,7 @@ export async function Releases() {
                 href={r.url}
                 target="_blank"
                 rel="noreferrer noopener"
-                className="font-mono text-xl font-semibold text-fd-foreground no-underline hover:text-[color:var(--accent)]"
-                style={{ ['--accent' as string]: ACCENT }}
+                className="font-mono text-xl font-semibold text-fd-foreground no-underline hover:text-fd-primary"
               >
                 {r.tag}
               </a>
@@ -79,7 +85,7 @@ export async function Releases() {
                   className="rounded-full px-2.5 py-0.5 text-xs font-medium"
                   style={
                     isLatest
-                      ? { background: `${ACCENT}26`, color: ACCENT }
+                      ? { background: 'var(--ummit-accent)', color: 'var(--color-fd-foreground)' }
                       : { background: 'var(--color-fd-muted)', color: 'var(--color-fd-muted-foreground)' }
                   }
                 >
@@ -90,20 +96,20 @@ export async function Releases() {
             </div>
 
             {summary && (
-              <div className="mt-2 text-sm text-fd-muted-foreground [&_a]:text-[color:var(--accent)] [&_a]:underline" style={{ ['--accent' as string]: ACCENT }}>
-                <Markdown remarkPlugins={[remarkGfm]}>{summary}</Markdown>
+              <div className="mt-2 text-sm text-fd-muted-foreground [&_a]:text-fd-primary [&_a]:underline">
+                <Markdown remarkPlugins={[remarkGfm]} components={markdown}>{summary}</Markdown>
               </div>
             )}
 
             {hasNotes && (
               <details className="group mt-2">
-                <summary className="inline-flex cursor-pointer select-none items-center gap-1 text-xs font-medium text-fd-muted-foreground transition-colors hover:text-fd-foreground">
+                <summary className="-ml-2 inline-flex cursor-pointer select-none items-center gap-1.5 rounded-md px-2 py-1.5 text-sm font-medium text-fd-muted-foreground transition-colors hover:text-fd-foreground">
                   <span className="transition-transform group-open:rotate-90">▸</span>
                   <span className="group-open:hidden">Show full notes</span>
                   <span className="hidden group-open:inline">Hide full notes</span>
                 </summary>
-                <div className="mt-3 rounded-xl bg-fd-muted/30 p-4 text-sm [&_a]:text-[color:var(--accent)] [&_a]:underline [&_h2]:mt-4 [&_h2]:text-base [&_h3]:mt-3 [&_h3]:text-sm [&_h3]:font-semibold [&_li]:my-0.5 [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-5" style={{ ['--accent' as string]: ACCENT }}>
-                  <Markdown remarkPlugins={[remarkGfm]}>{r.body}</Markdown>
+                <div className="mt-3 rounded-xl bg-fd-muted/30 p-4 text-sm [&_a]:text-fd-primary [&_a]:underline [&_h2]:mt-4 [&_h2]:text-base [&_h3]:mt-3 [&_h3]:text-sm [&_h3]:font-semibold [&_li]:my-0.5 [&_ul]:my-2 [&_ul]:list-disc [&_ul]:pl-5">
+                  <Markdown remarkPlugins={[remarkGfm]} components={markdown}>{r.body}</Markdown>
                 </div>
               </details>
             )}

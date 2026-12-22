@@ -20,20 +20,36 @@ const FONT_LINKS: HeadTag[] = [
       href: 'https://fonts.googleapis.com/css2?family=EB+Garamond&family=Inter:wght@100..900&family=JetBrains+Mono:wght@400..700&display=swap',
     },
   },
+  // Inline, because Chrome drops the fade when it styles a page before the stylesheet with this rule is there.
+  { tag: 'style', attrs: {}, children: '@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }' },
+  {
+    // CSS cannot see that Astro is fetching the next page. The swap clears the attribute; the rest are a hash link during a load, and Back to a page that was left while it loaded.
+    tag: 'script',
+    attrs: {},
+    children: `{const {dataset} = document.documentElement, done = () => delete dataset.loading;
+document.addEventListener('astro:before-preparation', (e) => { dataset.loading = ''; e.signal.addEventListener('abort', done); });
+addEventListener('pageshow', done);}`,
+  },
 ];
 
 // Managed slugs carry the `docs` base; the seo helpers expect slugs without it.
 const seoSlugs = (slugs: readonly string[]) => (slugs[0] === 'docs' ? slugs.slice(1) : slugs);
 
+// Components are indexed as their source. Search shows that as it is, so keep the caption of a clip and the text of a callout.
+const plainContent = <T extends { content: string }>(item: T): T => ({
+  ...item,
+  content: item.content.replace(/^<\w+(?:.*? caption="([^"]*)")?[^>]*>(?:([^]*)<\/\w+>)?$/, '$1$2'),
+});
+
 function DocsFooter({ githubUrl }: { githubUrl?: string }) {
   return (
-    <footer className="mt-14 border-t border-fd-border/60 pt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <footer className="mt-6 border-t border-fd-border/60 pt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       {githubUrl && (
         <a
           href={githubUrl}
           target="_blank"
           rel="noopener noreferrer"
-          className="group inline-flex items-center gap-2 text-sm font-medium text-fd-muted-foreground hover:text-fd-foreground transition-colors"
+          className="group inline-flex items-center gap-2 py-1.5 text-sm font-medium text-fd-muted-foreground hover:text-fd-foreground transition-colors"
         >
           Found an issue? Edit this page
           <svg
@@ -56,7 +72,7 @@ function DocsFooter({ githubUrl }: { githubUrl?: string }) {
         </a>
       )}
       <div className="flex items-center gap-2.5 text-xs text-fd-muted-foreground">
-        <a href="https://github.com/UmmItOS" target="_blank" rel="noopener noreferrer" className="hover:text-fd-foreground transition-colors">
+        <a href="https://github.com/UmmItOS" target="_blank" rel="noopener noreferrer" className="py-1.5 hover:text-fd-foreground transition-colors">
           GitHub
         </a>
         <span className="h-1 w-1 rounded-full bg-fd-muted-foreground/40" />
@@ -64,14 +80,14 @@ function DocsFooter({ githubUrl }: { githubUrl?: string }) {
           href="https://github.com/UmmItOS/UmmItOS/blob/main/LICENSE"
           target="_blank"
           rel="noopener noreferrer"
-          className="hover:text-fd-foreground transition-colors"
+          className="py-1.5 hover:text-fd-foreground transition-colors"
         >
           AGPL-3.0
         </a>
         <span className="h-1 w-1 rounded-full bg-fd-muted-foreground/40" />
         <span>
           © {new Date().getFullYear()}{' '}
-          <a href={AUTHOR.url} target="_blank" rel="noopener noreferrer me" className="hover:text-fd-foreground transition-colors">
+          <a href={AUTHOR.url} target="_blank" rel="noopener noreferrer me" className="py-1.5 hover:text-fd-foreground transition-colors">
             {AUTHOR.name}
           </a>
         </span>
@@ -101,6 +117,16 @@ export const app = createPress(docsSource).plugins(docsFooterPlugin);
 export default app.config({
   preset: recommendedPreset({
     ogImage: false,
+    search: {
+      // Every older version repeats the same pages, so with them in, one page is listed again and again without its version.
+      async buildIndex(page) {
+        const index = { id: page.url, url: page.url };
+        if (isFrozen(seoSlugs(page.slugs))) return { ...index, title: '', structuredData: { headings: [], contents: [] } };
+        const { title, description } = await this.getPageData(page);
+        const { headings = [], contents = [] } = (await this.getPageStructuredData(page)) ?? {};
+        return { ...index, title, description, structuredData: { headings, contents: contents.map(plainContent).filter((c) => c.content) } };
+      },
+    },
     robots: { rules: [{ userAgent: '*', allow: '/', disallow: '/api/' }] },
     sitemap: {
       async getEntry(page) {
@@ -115,10 +141,10 @@ export default app.config({
   }),
   site: {
     name: 'UmmItOS Docs',
-    git: { user: 'UmmItOS', repo: 'www', branch: 'master' },
+    git: { user: 'UmmItOS', repo: 'website', branch: 'master' },
   },
   head({ page }) {
-    if (!page) return FONT_LINKS;
+    if (!page) return [...FONT_LINKS, { tag: 'title', children: `Page not found | ${SITE_NAME}` }];
     const slugs = seoSlugs(page.slugs);
     const title = searchTitle(page as unknown as Parameters<typeof searchTitle>[0]);
     const shared = `${title} | ${SITE_NAME}`;
