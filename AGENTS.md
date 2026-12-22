@@ -11,7 +11,7 @@
 | Preview | `bun run preview` | `astro preview` serves `dist/` |
 | Install | `bun install` | No `postinstall`; nothing is generated on install |
 
-`bun run test` runs the property-based tests in `bombadil/specification.ts` with [Bombadil](https://antithesishq.github.io/bombadil/): one minute of random clicks, typing, scrolling and resizing against `http://localhost:4321`, so run `bun run build` and `bun run preview` first. It needs a Chromium browser; name another one with `CHROME=/usr/bin/brave`. Exit code 2 means a property failed. The output names the trace and the command that shows it. The runs are random, so a pass is not proof, and CI does not run them.
+`bun run test` runs the property-based tests in `bombadil/specification.ts` with [Bombadil](https://antithesishq.github.io/bombadil/): one minute of random clicks, typing, scrolling and resizing against `http://localhost:4321`, so run `bun run build` and `bun run preview` first. It needs a Chromium browser; name another one with `CHROME=/usr/bin/brave`. Exit code 2 means a property failed. The output names the trace and the command that shows it. A `noUnknownErrors` failure with `removeChild` is known: an "Open" menu clicked just as the page changes can stay on the next page. The runs are random, so a pass is not proof, and CI does not run them.
 
 No `typecheck` or `lint` scripts, and `astro build` does not typecheck. `tsconfig.json` extends `astro/tsconfigs/strict` and includes the generated `.astro/types.d.ts`.
 

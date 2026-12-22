@@ -9,7 +9,7 @@ const errors = extract((state) => state.errors.uncaughtExceptions.map((e) => `${
 // Left out on purpose: `removeChild`. Opening the "Open" menu just as the page changes can leave the menu on the next page (upstream, rare).
 const harmless = [
   // Clicks that come faster than the page starts up. React then draws the component afresh.
-  // shortcut: a real difference between the built page and the browser gives 418 too, so check a 418 by loading that page without clicking.
+  // shortcut: a real difference between the built page and the browser gives 418 too, and a pass does not rule that out.
   /Minified React error #(418|424);/,
   // The browser dropped the fade between two pages (new click, resize, hidden tab), not the change of page.
   /Transition was (skipped|aborted)/,
@@ -30,10 +30,6 @@ export const browse = weighted([
   [2, actions(() => (searchOpen.current ? [{ TypeText: { text: { Regexp: '(in|up|sh|ke|wa)[a-z]{0,2}' } } }] : []))],
 ]);
 
-const width = extract(({ document, window }) => [document.documentElement.scrollWidth, window.innerWidth]);
-/** No page scrolls sideways, at any width. */
-export const pageFitsTheWindow = always(() => width.current[0] <= width.current[1]);
-
 const page = extract(({ document, window }) => {
   const here = window.location.pathname.replace(/\/$/, '');
   const name = (e: Element | null | undefined) => {
@@ -53,6 +49,10 @@ const page = extract(({ document, window }) => {
     seen: !title || document.defaultView!.getComputedStyle(title).opacity === '1',
   };
 });
+const width = extract(({ document }) => [document.documentElement.scrollWidth, document.documentElement.clientWidth]);
+/** No page scrolls sideways, at any width. The picture of a fade also covers the scrollbar, so it counts only when the fade is over. */
+export const pageFitsTheWindow = always(() => page.current.moving || width.current[0] <= width.current[1]);
+
 /** Never wrong for a whole second, on a page that has loaded and has no fade between pages running. */
 const soon = (right: () => boolean) =>
   always(() => {
