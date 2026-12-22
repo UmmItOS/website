@@ -1,63 +1,75 @@
 @import '@fumapress/astro/css/default.css';
+@import './fonts.css';
 @import './motion.css';
 
 @theme {
-  --default-font-family: 'Inter', ui-sans-system, system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --default-font-family: 'Inter', 'Inter Fallback', 'Inter Fallback Android', ui-sans-system, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'JetBrains Mono Fallback', ui-monospace, monospace;
 }
 
 :root {
-  --font-eb-garamond: 'EB Garamond', Georgia, serif;
+  --font-eb-garamond: 'EB Garamond', 'EB Garamond Fallback', 'EB Garamond Fallback Android', Georgia, serif;
   /* Dark is the only theme. Defaulting the variables here stops the light flash while Astro swaps documents before the provider re-applies the dark class. */
   color-scheme: dark;
-  /* The desktop shell's own colours, from configs/quickshell/Theme.qml in the UmmItOS repo. */
-  --ummit-accent: #5003c0;
-  --color-fd-background: #0d0d16;
-  --color-fd-foreground: #e8e8f0;
-  --color-fd-muted: #1e192d;
-  --color-fd-muted-foreground: #aeabc0;
-  --color-fd-popover: #1e192d;
-  --color-fd-popover-foreground: #e8e8f0;
-  --color-fd-card: #141423;
+  /* The site is purple only, in the purples of UmmItOS. These are from configs/quickshell/Theme.qml in the UmmItOS repo, with their name there. */
+  --ummit-accent: #5003c0; /* accent: the fill of what is selected */
+  --ummit-accent-2: #c9a5fe; /* accent2 */
+  --color-fd-primary: #ac7af5; /* accentText: icons, links and progress bars */
+  --color-fd-ring: var(--ummit-accent-2);
+  --color-fd-info: var(--color-fd-primary);
+  --color-fd-success: var(--color-fd-primary);
+  --color-fd-warning: var(--ummit-accent-2);
+  --color-fd-error: var(--ummit-accent-2);
+  --color-fd-foreground: #e8e8f0; /* fg */
   --color-fd-card-foreground: #e8e8f0;
-  --color-fd-border: #a594f929;
-  --color-fd-primary: var(--hue);
-  --color-fd-primary-foreground: #141423;
-  --color-fd-secondary: #1e192d;
+  --color-fd-popover-foreground: #e8e8f0;
   --color-fd-secondary-foreground: #e8e8f0;
-  --color-fd-accent: #a594f924;
-  --color-fd-accent-foreground: #ffffff;
-  --color-fd-ring: var(--hue);
-  --color-fd-overlay: #0003;
-  --color-fd-info: #8aadf4;
-  --color-fd-success: #6bdf9a;
-  --color-fd-warning: #ffc46b;
-  --color-fd-error: #ff6b6b;
-  --hue: #a78bfa;
-  /* The border of the active window in Hyprland. */
-  --active-border: linear-gradient(45deg, #a594f9, #cdc1ff, #24273a, #8aadf4) border-box;
+  --color-fd-accent-foreground: #e8e8f0;
+  --color-fd-muted-foreground: #ffffffb3; /* dim */
+  --color-fd-card: #141423; /* bg */
+  --color-fd-popover: #1e192d; /* bgAlt */
+  --color-fd-muted: #1e192d;
+  --color-fd-secondary: #2c253e; /* bgTray */
+  --color-fd-accent: #2c253e;
+  --color-fd-border: #2c253e;
+  --color-fd-overlay: #0d0d1680;
+  --color-fd-background: #0d0d16;
+  --color-fd-primary-foreground: #141423;
+  /* The border of the active window. */
+  --active-border: linear-gradient(45deg, #ac7af5, #c9a5fe, #5003c0, #ac7af5) border-box;
 }
 
-/* Each part of the docs has one of the four group colours of the UmmItOS fastfetch. A page takes it from its edit link, and a link from the page it opens. */
-:root:has(#nd-page > footer a:is([href*='/Prerequisites'], [href*='/Installation'], [href*='/Post-install'], [href*='/Updating'], [href*='/Packages'], [href*='/Security'], [href*='/Privacy'])),
-a:is([href*='/Prerequisites'], [href*='/Installation'], [href*='/Post-install'], [href*='/Updating'], [href*='/Packages'], [href*='/Security'], [href*='/Privacy']),
-:is(#nd-sidebar, #nd-sidebar-mobile) p {
-  --hue: #86efac;
+main :is(a, button):focus-visible,
+header a:focus-visible {
+  --tw-ring-shadow: 0 0 #0000;
+  outline: 2px solid var(--color-fd-ring);
+  outline-offset: 3px;
 }
-:root:has(#nd-page > footer a[href*='/configuration/']),
-a[href*='/configuration'],
-:is(#nd-sidebar, #nd-sidebar-mobile) p ~ p {
-  --hue: #67e8f9;
+
+/* Inside the row, because the folding groups of the menu cut off what is outside. */
+:is(#nd-sidebar, #nd-sidebar-mobile) :is(a, button, [data-id$='-viewport']):focus-visible {
+  --tw-ring-shadow: 0 0 #0000;
+  outline: 2px solid var(--color-fd-ring);
+  outline-offset: -2px;
 }
-:root:has(#nd-page > footer a[href*='/Development']),
-a[href*='/Development'],
-:is(#nd-sidebar, #nd-sidebar-mobile) p ~ p ~ p {
-  --hue: #fde047;
+
+/* The bar with the contents stays on top of the page here, and would cover what Shift+Tab reaches. */
+@media (max-width: 80rem) {
+  #nd-page :is(a, button) {
+    scroll-margin-top: 7rem;
+  }
+}
+
+/* The contents column comes after the article in the HTML, so its room is kept, or the article jumps to the side. */
+@media (min-width: 80rem) {
+  #nd-docs-layout:has([data-toc-popover]) {
+    --fd-toc-width: 268px;
+  }
 }
 
 ::selection {
   background: var(--ummit-accent);
-  color: #fff;
+  color: var(--color-fd-foreground);
 }
 
 code,
@@ -66,124 +78,44 @@ pre {
   font-variant-ligatures: none;
 }
 
-/* A shortcut, one cap per key. The " + " between the caps stays in the text for copying and screen readers. */
+/* A shortcut, one cap per key as in the cheatsheet of the desktop. The " + " between the caps stays in the text for copying and screen readers. */
 kbd.keys {
   padding: 0;
   border-radius: 0;
   background: none;
   box-shadow: none;
   font-size: 0;
+  line-height: 0;
 }
 .keys kbd {
-  display: inline-block;
-  margin: 1px 5px 4px 0;
-  padding: 0.1rem 0.45rem;
-  border-radius: 6px;
+  margin-right: 4px;
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
   background: var(--color-fd-secondary);
-  box-shadow:
-    inset 0 0 0 1px #a594f94d,
-    0 3px 0 #a594f94d;
-  font: 500 0.78rem/1.4 var(--font-mono);
+  box-shadow: none;
+  font: 500 0.8rem/1.4 var(--default-font-family);
   color: var(--color-fd-foreground);
   white-space: nowrap;
 }
 .keys kbd:last-child {
   margin-right: 0;
 }
-
-/* The harbour of the homepage behind the top of every docs page. The light on its horizon has the colour of the section. */
-#nd-docs-layout {
-  position: relative;
-  isolation: isolate;
-}
-#nd-docs-layout::before {
-  --sky: calc(max(100vw, 100rem) + 6rem);
-  --horizon: 17rem;
-  position: absolute;
-  inset: 0 0 auto;
-  z-index: -1;
-  height: calc(var(--horizon) + 8rem);
-  /* The first layer darkens the sky behind the text and the table of contents. Between them it is clear. */
-  background:
-    linear-gradient(90deg, #0d0d1640 40%, transparent 62%, #0d0d16bf 74%, #0d0d16d9 84%),
-    radial-gradient(closest-side, var(--hue), transparent) calc(100% + 2rem) calc(var(--horizon) - 13rem) / 90rem 28rem no-repeat,
-    url(/harbour.avif) calc(100% + 6rem) calc(var(--horizon) - var(--sky) * 0.4275) / var(--sky) auto no-repeat var(--color-fd-background);
-  background-blend-mode: normal, color, normal;
-  mask-image: linear-gradient(#000 50%, transparent);
-  content: '';
-}
-/* Two more bars are on top of the page on small screens. */
-@media (max-width: 80rem) {
-  #nd-docs-layout::before {
-    --horizon: 23rem;
-  }
-}
-/* The 404 page has the whole picture. */
-#nd-home-layout {
-  position: relative;
-  isolation: isolate;
-}
-#nd-home-layout::before {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: url(/harbour.avif) 50% 100% / cover;
-  content: '';
-}
-#nd-home-layout h1 {
-  font: 400 clamp(8rem, 22vw, 14rem) / 0.8 var(--font-eb-garamond);
-  color: #fff;
-}
-#nd-home-layout h1 ~ p {
-  color: #ffffffd9;
-}
-#nd-home-layout h1 ~ a {
-  padding: 0.75rem 1.75rem;
-  border-radius: 999px;
-  background: #fff;
-  color: #141423;
-}
-#nd-home-layout h1 ~ a:hover {
-  background: #cdc1ff;
+#nd-page td:has(.keys) {
+  line-height: 1.75rem;
 }
 
-#nd-toc {
-  --color-fd-muted-foreground: #c9c6d9;
-}
-#nd-page > h1 + p {
-  max-width: 42rem;
-  color: #fff;
-}
-#nd-page > h1 + p + div {
-  border-color: transparent;
+/* Fumadocs asks for 1.5px, which Firefox rounds down to a hairline. */
+#nd-page .prose a {
+  text-decoration-thickness: 2px;
 }
 
-/* Headings open with the corner that fastfetch draws around its groups. It hangs in the margin where there is one. */
 #nd-page .prose h2 {
-  font-family: var(--font-eb-garamond);
-  font-size: 2.1rem;
-  font-weight: 400;
-  line-height: 1.15;
-  letter-spacing: -0.005em;
-}
-#nd-page .prose h2::before {
-  flex: none;
-  align-self: flex-start;
-  width: 0.85rem;
-  height: 1.15rem;
-  margin: 0.95rem 0.3rem 0 0;
-  border: solid var(--hue);
-  border-width: 2px 0 0 2px;
-  border-radius: 8px 0 0;
-  content: '';
-}
-@media (min-width: 48rem) {
-  #nd-page .prose h2::before {
-    margin-left: -1.4rem;
-  }
+  font-size: 1.6rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
 }
 
-/* Numbered steps are joined by a line. */
+/* Numbered steps are joined by a line. The number looks like the workspace you are on in the bar. */
 #nd-page .prose ol {
   padding: 0;
   list-style: none;
@@ -201,82 +133,127 @@ kbd.keys {
   place-items: center;
   width: 2rem;
   height: 2rem;
-  border: 1px solid color-mix(in oklab, var(--hue) 55%, transparent);
   border-radius: 50%;
-  background: color-mix(in oklab, var(--hue) 16%, var(--color-fd-background));
-  font: 600 0.85rem/1 var(--font-mono);
-  color: color-mix(in oklab, var(--hue) 60%, #fff);
+  background: var(--ummit-accent);
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--color-fd-foreground);
   content: counter(list-item);
 }
 #nd-page .prose ol > li:not(:last-child)::after {
   position: absolute;
-  top: 2rem;
-  bottom: 0;
+  top: 2.5rem;
+  bottom: -0.25rem;
   left: calc(1rem - 1px);
   width: 2px;
   border-radius: 2px;
-  background: linear-gradient(var(--hue), color-mix(in oklab, var(--hue) 20%, transparent));
+  background: var(--color-fd-secondary);
   content: '';
 }
 
-#nd-page .prose li::marker {
-  color: var(--hue);
+#nd-page .prose ol > li > p:first-child {
+  margin-top: 0;
+}
+#nd-page .prose ol > li > :last-child {
+  margin-bottom: 0;
 }
 
-/* A callout is tinted by its kind, so it needs no bar on the side. */
-#nd-page [style*='--callout-color'] > [role='none'] {
-  visibility: hidden;
+#nd-page .prose ol > li:last-child {
+  padding-bottom: 0;
+}
+
+#nd-page .prose li::marker {
+  color: var(--color-fd-primary);
+}
+
+/* The shell draws its cards without lines, and gives the icon the only colour. */
+#nd-page [style*='--callout-color'],
+#nd-page figure.shiki,
+#nd-page .prose table,
+#nd-page a[data-card].block,
+#nd-page > div:last-child > a {
+  border-color: transparent;
+  border-radius: 16px;
+  background: var(--color-fd-popover);
 }
 #nd-page [style*='--callout-color'] {
-  border-color: color-mix(in oklab, var(--callout-color) 32%, transparent);
-  background: linear-gradient(100deg, color-mix(in oklab, var(--callout-color) 15%, var(--color-fd-card)), var(--color-fd-card) 75%);
+  padding: 1rem;
+  line-height: 1.75;
+}
+#nd-page [style*='--callout-color'] > [role='none'] {
+  display: none;
+}
+#nd-page [style*='--callout-color'] .text-fd-muted-foreground {
+  color: var(--color-fd-foreground);
 }
 
 #nd-page thead th {
-  background: color-mix(in oklab, var(--hue) 13%, var(--color-fd-card));
-  color: color-mix(in oklab, var(--hue) 45%, #fff);
+  background: none;
+  color: var(--color-fd-muted-foreground);
 }
 #nd-page tbody tr:hover {
-  background: color-mix(in oklab, var(--hue) 7%, transparent);
+  background: color-mix(in srgb, var(--ummit-accent) 20%, transparent);
 }
 
-/* Cards and the links to the next page. The one under the pointer gets the border of the active window. */
+/* Under the pointer a card gets the lighter panel colour. */
 #nd-page a[data-card].block,
 #nd-page > div:last-child > a {
-  background: linear-gradient(160deg, color-mix(in oklab, var(--hue) 10%, var(--color-fd-card)), var(--color-fd-card) 65%);
+  border-radius: 20px;
+  transition: background 0.2s;
 }
 #nd-page a[data-card].block:hover,
 #nd-page > div:last-child > a:hover {
-  border-color: transparent;
-  background:
-    linear-gradient(160deg, color-mix(in oklab, var(--hue) 16%, var(--color-fd-card)), var(--color-fd-card) 65%) padding-box,
-    var(--active-border);
+  background: var(--color-fd-secondary);
 }
 #nd-page a[data-card].block > div:first-child {
-  padding: 0.6rem;
-  border-color: color-mix(in oklab, var(--hue) 40%, transparent);
-  border-radius: 12px;
-  background: color-mix(in oklab, var(--hue) 18%, transparent);
-  color: var(--hue);
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--color-fd-primary);
+}
+#nd-page a[data-card].block > div:first-child svg {
+  width: 1.75rem;
+  height: 1.75rem;
 }
 #nd-page a[data-card].block > h3 {
   font-size: 1rem;
 }
+#nd-page a[data-card] astro-island > p {
+  margin: 0;
+}
 #nd-page > div:last-child svg {
-  color: var(--hue);
+  color: var(--color-fd-primary);
 }
 
-/* Inline code: thinner boxes and more room between lines, so the boxes of two lines never touch. A long one that has to wrap keeps its border on every line. */
+/* Inline code: thinner boxes and more room between lines, so the boxes of two lines never touch. A long one that has to wrap keeps its box on every line. */
 #nd-page :not(pre) > code {
-  padding: 1px 5px;
-  border-color: color-mix(in oklab, var(--color-fd-primary) 22%, transparent);
-  background: color-mix(in oklab, var(--color-fd-primary) 9%, var(--color-fd-card));
-  color: color-mix(in oklab, var(--color-fd-primary) 40%, #fff);
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--color-fd-secondary);
+  line-height: 1;
+  color: var(--ummit-accent-2);
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
 #nd-page .text-sm:has(code) {
   line-height: 1.75;
+}
+
+#nd-page td code {
+  white-space: normal;
+}
+@media (min-width: 48rem) {
+  #nd-page .prose :is(th, td):first-child {
+    min-width: 8rem;
+  }
+}
+#nd-page .aspect-video > img {
+  margin: 0;
+}
+#nd-page figcaption {
+  text-wrap: balance;
 }
 
 /* The copy button gets its own gutter instead of covering the code. */
@@ -310,9 +287,43 @@ kbd.keys {
     animation-timeline: scroll(self inline);
   }
 }
-/* The comment grey of the code theme is too dark to read on these cards. */
-#nd-page figure.shiki span[style*='--shiki-dark:#6A737D'] {
-  --shiki-dark: #98a0b5 !important;
+@supports not selector(::-webkit-scrollbar) {
+  .fd-scroll-container {
+    scrollbar-color: var(--color-fd-primary) transparent;
+  }
+}
+
+/* Release notes come from GitHub, with headings and code of their own. */
+#nd-page details {
+  overflow-wrap: anywhere;
+}
+#nd-page details :is(h1, h2) {
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1.1rem;
+}
+#nd-page details :is(h1, h2) strong {
+  font-weight: inherit;
+}
+#nd-page details li:has(> input) {
+  list-style: none;
+}
+#nd-page details pre {
+  overflow-x: auto;
+  margin: 0.75rem 0;
+  padding: 0.75rem 1rem;
+  border-radius: 12px;
+  background: var(--color-fd-card);
+}
+#nd-page details pre code {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+#nd-page details > div > :first-child {
+  margin-top: 0;
+}
+#nd-page details > div > :last-child {
+  margin-bottom: 0;
 }
 
 /* Text stays at a readable width. Tables, code and pictures use the full column. */
@@ -322,15 +333,15 @@ kbd.keys {
 
 /* Fumadocs keeps its neutral greys in the sidebar unless they are set there too. */
 .dark :is(#nd-sidebar, #nd-sidebar-mobile) {
-  background: linear-gradient(color-mix(in oklab, var(--ummit-accent) 30%, var(--color-fd-card)), var(--color-fd-card) 15rem);
   --color-fd-muted: #1e192d;
-  --color-fd-secondary: #1e192d;
-  --color-fd-muted-foreground: #aeabc0;
+  --color-fd-secondary: #2c253e;
+  --color-fd-muted-foreground: #ffffffb3;
+  background: var(--color-fd-card);
 }
 
 #nd-page > h1:not([id]) {
   font-family: var(--font-eb-garamond);
-  font-size: clamp(2.75rem, 5vw, 3.75rem);
+  font-size: clamp(2.75rem, 5vw, 3.25rem);
   font-weight: 400;
   line-height: 1.05;
   text-wrap: balance;
@@ -343,25 +354,25 @@ kbd.keys {
   visibility: hidden;
 }
 
+/* Rows as in the Settings window: the open page is filled with the accent. */
 :is(#nd-sidebar, #nd-sidebar-mobile) p:not(button p) {
-  font-weight: 700;
-  font-size: 0.72rem;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-  color: var(--hue);
-}
-
-:is(#nd-sidebar, #nd-sidebar-mobile) a {
+  font-size: 0.8rem;
+  font-weight: 500;
   color: var(--color-fd-muted-foreground);
 }
-:is(#nd-sidebar, #nd-sidebar-mobile) a:hover {
+:is(#nd-sidebar, #nd-sidebar-mobile) a[data-active] {
+  border-radius: 12px;
   color: var(--color-fd-foreground);
 }
+:is(#nd-sidebar, #nd-sidebar-mobile) a[data-active]:hover {
+  background: var(--color-fd-secondary);
+}
 :is(#nd-sidebar, #nd-sidebar-mobile) a[data-active='true'] {
-  background: linear-gradient(90deg, color-mix(in oklab, var(--color-fd-primary) 24%, transparent), color-mix(in oklab, var(--color-fd-primary) 6%, transparent));
-  box-shadow: inset 2px 0 var(--color-fd-primary);
-  color: #fff;
-  font-weight: 600;
+  background: var(--ummit-accent);
+  font-weight: 500;
+}
+:is(#nd-sidebar, #nd-sidebar-mobile) a[data-active]::before {
+  display: none;
 }
 
 /* Base UI sizes the sidebar viewport content to its widest row, which pushes long names past the sidebar edge. */
@@ -370,9 +381,9 @@ kbd.keys {
   width: 100%;
 }
 
-/* The Base UI scroll root lacks the overflow clipping the Radix one had, so sidebar overflow grows the page and breaks sticky positioning. */
+/* The Base UI scroll root lacks the overflow clipping the Radix one had, so sidebar overflow grows the page and breaks sticky positioning. `hidden` would still let the jump to the open page scroll the first rows away for good. */
 :is(#nd-sidebar, #nd-sidebar-mobile) .min-h-0 {
-  overflow: hidden;
+  overflow: clip;
 }
 
 /* The version menu says "Older version" on every row but the first. */
@@ -394,7 +405,7 @@ a[href^='/docs/v'] p + p {
   content: 'Changed in this version';
   margin: 0 0 0.6rem 0.5rem;
   padding-left: 0.9rem;
-  background: radial-gradient(circle, #a78bfa 3px, transparent 3.5px) 0 50% / 7px 7px no-repeat;
+  background: radial-gradient(circle, var(--color-fd-primary) 3px, transparent 3.5px) 0 50% / 7px 7px no-repeat;
   font-size: 0.75rem;
   color: var(--color-fd-muted-foreground);
 }
@@ -404,27 +415,27 @@ a[href^='/docs/v'] p + p {
   margin-bottom: 0;
 }
 
-/* The position in a clip. The input is taller than the line it draws, so it is easy to hit. */
+/* The position in a clip, drawn like a slider of the shell. The input is taller than the line it draws, so it is easy to hit. */
 .seek {
   appearance: none;
   height: 1.5rem;
   background:
-    linear-gradient(90deg, #7c3aed, var(--color-fd-primary)) 0 50% / var(--played) 4px no-repeat,
-    linear-gradient(#ffffff40 0 0) 0 50% / 100% 4px no-repeat;
+    linear-gradient(var(--color-fd-primary) 0 0) 0 50% / var(--played) 4px no-repeat,
+    linear-gradient(var(--color-fd-secondary) 0 0) 0 50% / 100% 4px no-repeat;
 }
 .seek::-webkit-slider-thumb {
   appearance: none;
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: #fff;
+  background: var(--color-fd-foreground);
 }
 .seek::-moz-range-thumb {
   width: 12px;
   height: 12px;
   border: 0;
   border-radius: 50%;
-  background: #fff;
+  background: var(--color-fd-foreground);
 }
 
 /* Frosted search panel, matching the blurred page behind it. */
@@ -434,7 +445,49 @@ a[href^='/docs/v'] p + p {
 }
 
 [role='dialog'].max-w-screen-sm {
-  background-color: color-mix(in oklab, var(--color-fd-popover) 72%, transparent);
+  background-color: color-mix(in srgb, var(--color-fd-card) 90%, transparent);
   backdrop-filter: blur(16px) saturate(1.6);
   -webkit-backdrop-filter: blur(16px) saturate(1.6);
+}
+[role='dialog'].max-w-screen-sm [aria-selected='true'] {
+  background: var(--ummit-accent);
+}
+
+/* The menu on the 404 page holds nothing but a second GitHub link. */
+#nd-nav button[aria-label='Toggle Menu'] {
+  display: none;
+}
+
+@media (forced-colors: active) {
+  .keys kbd {
+    border: 1px solid;
+  }
+  :is(#nd-sidebar, #nd-sidebar-mobile) a[data-active='true'],
+  #fd-search-list [aria-selected='true'] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  [data-latest-change],
+  [data-latest-change-dot],
+  .seek {
+    forced-color-adjust: none;
+  }
+  :is(#nd-sidebar, #nd-sidebar-mobile) div:has(> div > a[aria-label='GitHub'])::before {
+    forced-color-adjust: none;
+    color: CanvasText !important;
+  }
+}
+
+@media print {
+  #nd-subnav,
+  [data-toc-popover],
+  #nd-page > h1 + p + div,
+  #nd-page > div:last-child,
+  #nd-page figure.shiki button {
+    display: none !important;
+  }
+  :is(main, #nd-page),
+  :is(main, #nd-page) * {
+    color: #111 !important;
+  }
 }

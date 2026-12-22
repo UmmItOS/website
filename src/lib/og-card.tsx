@@ -18,7 +18,10 @@ export const ogFonts = () => [
 // Longer titles get a smaller size so every title fits on two or three lines.
 const titleSize = (title: string) => (title.length <= 12 ? 80 : title.length <= 18 ? 70 : title.length <= 24 ? 58 : 48);
 
-const PURPLE = '#a78bfa';
+// The colours of the desktop shell, see `src/app.css`.
+const PURPLE = '#ac7af5';
+const TEXT = '#e8e8f0';
+const DIM = 'rgba(255,255,255,0.7)';
 
 export function OgCard({ card }: { card: Card }) {
   const icon = dataUri('image/jpeg', ogAsset('icon.jpg'));
@@ -29,21 +32,20 @@ export function OgCard({ card }: { card: Card }) {
         display: 'flex',
         width: 1200,
         height: 630,
-        background: '#0a0a0f',
-        backgroundImage: 'radial-gradient(circle at 100% 100%, rgba(167,139,250,0.30), rgba(10,10,15,0) 60%)',
+        background: '#0d0d16',
         fontFamily: 'Body',
       }}
     >
       <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', width: 560, padding: '60px 0 60px 64px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
           <img src={icon} width={56} height={56} style={{ borderRadius: 14 }} alt="" />
-          <div style={{ display: 'flex', fontFamily: 'Title', fontSize: 34, color: '#fff' }}>UmmItOS</div>
+          <div style={{ display: 'flex', fontFamily: 'Title', fontSize: 34, color: TEXT }}>UmmItOS</div>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column', gap: 20, maxWidth: 480 }}>
-          <div style={{ display: 'flex', fontFamily: 'Title', fontSize: titleSize(card.title), lineHeight: 1.08, color: '#fff' }}>{card.title}</div>
-          <div style={{ display: 'flex', fontSize: 27, lineHeight: 1.4, color: '#a1a1aa' }}>{card.blurb}</div>
+          <div style={{ display: 'flex', fontFamily: 'Title', fontSize: titleSize(card.title), lineHeight: 1.08, color: TEXT }}>{card.title}</div>
+          <div style={{ display: 'flex', fontSize: 27, lineHeight: 1.4, color: DIM }}>{card.blurb}</div>
         </div>
-        <div style={{ display: 'flex', fontFamily: 'Mono', fontSize: 24, color: '#71717a' }}>docs.ummit.dev</div>
+        <div style={{ display: 'flex', fontFamily: 'Mono', fontSize: 24, color: DIM }}>docs.ummit.dev</div>
       </div>
       <div
         style={{
@@ -70,10 +72,10 @@ export function OgCard({ card }: { card: Card }) {
           whiteSpace: 'nowrap',
           padding: '8px 20px',
           borderRadius: 999,
-          background: 'rgba(167,139,250,0.28)',
+          background: '#5003c0',
           fontFamily: 'Mono',
           fontSize: 24,
-          color: '#fff',
+          color: TEXT,
         }}
       >
         {card.section} · {card.version}

@@ -54,7 +54,7 @@ function SearchButtons() {
         data-search-full=""
         aria-label="Open Search"
         onClick={() => setOpenSearch(true)}
-        className="pointer-events-auto inline-flex items-center justify-center rounded-md p-2 text-sm text-fd-muted-foreground transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground md:hidden"
+        className="pointer-events-auto inline-flex items-center -mr-3.5 justify-center rounded-md p-3.5 text-sm text-fd-muted-foreground transition-colors hover:bg-fd-accent hover:text-fd-accent-foreground md:hidden"
       >
         {SEARCH_ICON}
       </button>

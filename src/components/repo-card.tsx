@@ -54,25 +54,25 @@ export function RepoCard({
       href={`https://github.com/${owner}/${repo}`}
       target="_blank"
       rel="noreferrer noopener"
-      className="group relative my-4 block overflow-hidden rounded-2xl bg-fd-muted/30 p-5 no-underline transition-colors duration-300 ease-out hover:bg-fd-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a78bfa]/70 focus-visible:ring-offset-2 focus-visible:ring-offset-fd-background"
+      className="group relative my-4 block overflow-hidden rounded-2xl bg-fd-popover p-5 no-underline transition-colors duration-300 ease-out hover:bg-fd-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a78bfa]/70 focus-visible:ring-offset-2 focus-visible:ring-offset-fd-background"
     >
-      <div className="relative flex items-start gap-4">
-        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-[#a78bfa]/12 text-[#a78bfa]">
+      <div className="relative flex items-start gap-3">
+        <span className="flex size-11 shrink-0 items-center justify-center rounded-xl text-fd-primary">
           <Icon icon="mdi:github" className="size-6" />
         </span>
 
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-1.5 font-mono text-[15px] leading-tight">
+          <div className="flex items-center font-mono text-[15px] leading-tight">
             <span className="text-fd-muted-foreground">{owner}/</span>
             <span className="font-semibold text-fd-foreground">{repo}</span>
           </div>
-          <p className="mt-1 text-sm leading-relaxed text-fd-muted-foreground">{description}</p>
+          <p className="mt-1 mb-0 text-sm leading-relaxed text-fd-muted-foreground">{description}</p>
         </div>
 
         <Icon
           icon="lucide:arrow-up-right"
           aria-hidden
-          className="size-5 shrink-0 text-fd-muted-foreground/60 transition-colors duration-500 ease-out group-hover:text-[#a78bfa]"
+          className="size-5 shrink-0 text-fd-muted-foreground/60 transition-colors duration-500 ease-out group-hover:text-fd-primary"
         />
       </div>
 
@@ -91,7 +91,7 @@ export function RepoCard({
           </>
         )}
 
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-fd-muted/50 px-2.5 py-1 font-medium text-fd-muted-foreground">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-fd-secondary px-2.5 py-1 font-medium text-fd-muted-foreground">
           <Icon icon="lucide:scale" className="size-3.5" aria-hidden />
           AGPL-3.0
         </span>
@@ -102,8 +102,8 @@ export function RepoCard({
 
 function Stat({ icon, label }: { icon: string; label: string }) {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-fd-muted/50 px-2.5 py-1 font-medium text-fd-foreground">
-      <Icon icon={icon} className="size-3.5 text-[#a78bfa]" aria-hidden />
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-fd-secondary px-2.5 py-1 font-medium text-fd-foreground">
+      <Icon icon={icon} className="size-3.5 text-fd-primary" aria-hidden />
       {label}
     </span>
   );

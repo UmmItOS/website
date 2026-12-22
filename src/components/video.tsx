@@ -75,7 +75,8 @@ export function Video({
       >
         <video
           ref={video}
-          className="block w-full cursor-pointer"
+          tabIndex={-1}
+          className="block aspect-[8/5] w-full cursor-pointer"
           poster={poster}
           muted
           loop
@@ -91,13 +92,13 @@ export function Video({
           {webm && <source src={webm} type="video/webm" />}
           <source src={mp4} type="video/mp4" />
         </video>
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end bg-gradient-to-t from-black/60 to-transparent p-3 pt-12 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100 group-data-[playing=false]:opacity-100 motion-reduce:transition-none [@media(hover:none)]:opacity-100">
-          <div className="pointer-events-auto flex w-full items-center gap-3 rounded-full bg-black/55 px-2 py-1 text-xs text-white">
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end bg-gradient-to-t from-fd-card/70 to-transparent p-3 pt-12 opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100 group-data-[playing=false]:opacity-100 motion-reduce:transition-none">
+          <div className="pointer-events-auto flex w-full items-center gap-3 rounded-full bg-fd-card/80 px-2 py-1 text-xs text-fd-foreground">
             <button
               type="button"
               onClick={toggle}
               aria-label={clip.playing ? 'Pause clip' : 'Play clip'}
-              className="flex size-8 shrink-0 items-center justify-center rounded-full hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white"
+              className="flex size-8 shrink-0 pointer-coarse:size-11 items-center justify-center rounded-full hover:bg-fd-secondary focus-visible:outline-2 focus-visible:outline-fd-ring"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -117,7 +118,7 @@ export function Video({
               aria-label="Seek"
               min={0}
               max={clip.duration}
-              step={0.01}
+              step="any"
               value={clip.time}
               onChange={(e) => {
                 const t = Number(e.target.value);

@@ -3,9 +3,9 @@ import { Fragment, type ReactNode } from 'react';
 import type { ChangeStatus, VersionChanges } from '@/lib/version-changes';
 
 const STATUS = {
-  updated: { label: 'Updated', rank: 1, dot: 'bg-violet-400' },
-  added: { label: 'Added', rank: 2, dot: 'bg-emerald-400' },
-  removed: { label: 'Removed', rank: 3, dot: 'bg-rose-400' },
+  updated: { label: 'Updated', rank: 1, dot: 'bg-fd-primary' },
+  added: { label: 'Added', rank: 2, dot: 'bg-fd-success' },
+  removed: { label: 'Removed', rank: 3, dot: 'bg-fd-error' },
 } satisfies Record<ChangeStatus, { label: string; rank: number; dot: string }>;
 
 type Mark = ChangeStatus | undefined;
