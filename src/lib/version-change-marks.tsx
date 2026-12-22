@@ -18,7 +18,7 @@ function withPill(name: ReactNode, status: ChangeStatus): ReactNode {
   const { label, pill, dot } = STATUS[status];
   return (
     <span key="latest-change" className="flex min-w-0 flex-1 items-center gap-2 pr-1.5">
-      <span className="min-w-0 flex-1 truncate">{name}</span>
+      <span className="min-w-0 flex-1">{name}</span>
       <span
         data-latest-change={status}
         className={`hidden shrink-0 items-center gap-1 rounded-full px-1.5 text-[10px] leading-4 font-medium ring-1 ring-inset in-[#nd-sidebar]:inline-flex in-[#nd-sidebar-mobile]:inline-flex ${pill}`}

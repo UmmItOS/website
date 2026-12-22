@@ -75,7 +75,13 @@
   font-display: swap;
 }
 
-#nd-sidebar p {
+/* The page title is printed above, so a heading that repeats it in the MDX is only an anchor for the table of contents. */
+#nd-page h1[id] {
+  position: absolute;
+  visibility: hidden;
+}
+
+#nd-sidebar p:not(button p) {
   font-weight: 700;
   font-size: 0.72rem;
   letter-spacing: 0.05em;
