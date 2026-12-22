@@ -28,9 +28,7 @@ Each was seen failing on a scratch break (dead link, bad anchor, orphan page, pa
 
 ## Coverage and sync
 
-Covers: `content/docs/**/*.mdx`, every `meta.json` under `content/docs/`, and `href`/`url` strings under `src/` (today `src/app/(home)/page.tsx`).
+Covers: `content/docs/**/*.mdx`, every `meta.json` under `content/docs/`, and `href`/`url` strings under `src/` (today `src/pages/index.astro`).
 Does not cover: external URLs, media files (use `verify-ummitos-docs`'s `media-check.sh`), rendered pages, search.
 
 **Sync commit:** `b5d5777` (script confirmed against the tree at this commit: 134 pages, all five breaks fail as expected). If `git diff b5d5777 --stat -- content/docs src` shows changes, run the check; once it passes and you've confirmed the script still describes the code (link syntaxes, `meta.json` shape), move this commit to the new `HEAD`.
-
-Related known defect, not covered here: `/api/search` serves `[]` (see `verify-ummitos-docs/features/search.md`).

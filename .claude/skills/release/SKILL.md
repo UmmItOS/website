@@ -1,6 +1,6 @@
 ---
 name: release
-description: Cut a version of the UmmItOS docs website (UmmItOS/www, docs.ummit.dev) - update the docs version on a release branch, open its pull request, then after the owner merges it (which deploys to Vercel) tag the merged commit, push the tag and publish the GitHub release with notes. Use when asked to release, tag or write release notes for the website or docs, or "出 X.Y.Z" in this repo.
+description: Cut a version of the UmmItOS docs website (UmmItOS/website, docs.ummit.dev) - update the docs version on a release branch, open its pull request, then after the owner merges it (which deploys to Vercel) tag the merged commit, push the tag and publish the GitHub release with notes. Use when asked to release, tag or write release notes for the website or docs, or "出 X.Y.Z" in this repo.
 ---
 
 # How to release the docs website
@@ -14,7 +14,7 @@ A release never pushes to `master`. Its changes land through a pull request that
 | Website version | this repo's git tag and GitHub release, with no version file (`package.json` stays `0.0.0`) | `v1.1.0` |
 | UmmItOS version the docs cover | `title` in `content/docs/(latest)/meta.json` and the "Latest Release" line in `(latest)/Overview.mdx` | `v1.9.1` |
 
-Below, `vX.Y.Z` is the new website version, and `vPREV` is the latest one: `gh release view -R UmmItOS/www --json tagName -q .tagName`.
+Below, `vX.Y.Z` is the new website version, and `vPREV` is the latest one: `gh release view -R UmmItOS/website --json tagName -q .tagName`.
 
 1. **Start from the current trunk.** The worktree must be clean (`git status --short` prints nothing).
    ```sh
@@ -40,12 +40,12 @@ Below, `vX.Y.Z` is the new website version, and `vPREV` is the latest one: `gh r
 4. **Open the pull request.** Write its body in a scratch file: what changes for readers, which UmmItOS version the docs cover, and which checks ran.
    ```sh
    git push -u origin release/vX.Y.Z
-   gh pr create -R UmmItOS/www --base master --head release/vX.Y.Z --title "www vX.Y.Z" --body-file <pr.md>
-   gh pr checks <number> -R UmmItOS/www --watch
+   gh pr create -R UmmItOS/website --base master --head release/vX.Y.Z --title "www vX.Y.Z" --body-file <pr.md>
+   gh pr checks <number> -R UmmItOS/website --watch
    ```
    CI must pass. Give the owner the link, say that merging deploys the site, and **stop until they have merged it**. Then get the commit to tag:
    ```sh
-   gh pr view <number> -R UmmItOS/www --json state,mergeCommit -q '.state + " " + .mergeCommit.oid'    # must start with MERGED
+   gh pr view <number> -R UmmItOS/website --json state,mergeCommit -q '.state + " " + .mergeCommit.oid'    # must start with MERGED
    ```
    That commit is `<oid>`. Never tag `HEAD`, the release branch or a later `origin/master`: a pull request merged afterwards would slip into the release.
 
@@ -56,13 +56,13 @@ Below, `vX.Y.Z` is the new website version, and `vPREV` is the latest one: `gh r
    git show '<oid>:content/docs/(latest)/meta.json' | grep '"title"'       # the UmmItOS version the note names
    git log --format=%s vPREV..<oid>
    ```
-   If step 2's rule now gives another version, stop and ask the owner. Otherwise, write the note in a scratch file, never in the repo. Base it on that log, and follow the layout of the last release (`gh release view vPREV -R UmmItOS/www`):
+   If step 2's rule now gives another version, stop and ask the owner. Otherwise, write the note in a scratch file, never in the repo. Base it on that log, and follow the layout of the last release (`gh release view vPREV -R UmmItOS/website`):
    - one short summary paragraph: which UmmItOS version the docs cover, and what a reader will notice
    - `## Docs`: the pages added or rewritten, grouped by area (Install, Configure, Develop), and the versions added to the dropdown
    - `## Site`: changes to the homepage, Changelog, search, media or theme
    - `## Fixes`
    - `## Not covered yet`: UmmItOS features the docs do not describe yet, and known site defects
-   - `**Full Changelog**: https://github.com/UmmItOS/www/compare/vPREV...vX.Y.Z`
+   - `**Full Changelog**: https://github.com/UmmItOS/website/compare/vPREV...vX.Y.Z`
 
    Leave out empty sections. No AI attribution or `Co-Authored-By` lines in the commits, pull request, tag or note.
 
@@ -72,11 +72,11 @@ Below, `vX.Y.Z` is the new website version, and `vPREV` is the latest one: `gh r
    git tag -v vX.Y.Z                # must say "Good signature"
    git rev-parse 'vX.Y.Z^{commit}'  # must print <oid>
    git push origin vX.Y.Z           # the tag only
-   gh release create vX.Y.Z -R UmmItOS/www --title vX.Y.Z --notes-file <note.md> --verify-tag --latest
+   gh release create vX.Y.Z -R UmmItOS/website --title vX.Y.Z --notes-file <note.md> --verify-tag --latest
    ```
    If a check fails before the push, delete the local tag (`git tag -d vX.Y.Z`). Never move or delete a pushed tag without asking the owner.
 
 7. **Check it.**
-   - `gh release list -R UmmItOS/www -L 2` shows the new release as Latest.
+   - `gh release list -R UmmItOS/website -L 2` shows the new release as Latest.
    - `curl -sI https://docs.ummit.dev | head -1` is `200`. If there was a pull request, the homepage "Last built" time is after the merge. The version dropdown shows the UmmItOS version from step 5.
-   - Fix the wording later with `gh release edit vX.Y.Z -R UmmItOS/www --notes-file <note.md>`.
+   - Fix the wording later with `gh release edit vX.Y.Z -R UmmItOS/website --notes-file <note.md>`.
