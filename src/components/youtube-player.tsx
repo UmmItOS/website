@@ -17,7 +17,7 @@ export function YouTubePlayer({ videoId, title = 'Video' }: YouTubePlayerProps) 
           src={thumbnailUrl}
           alt={title}
           fetchPriority="low"
-          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+          className="h-full w-full object-cover"
         />
         
         <div className="absolute inset-0 bg-gradient-to-t from-fd-card/70 via-transparent to-transparent" />
@@ -27,7 +27,7 @@ export function YouTubePlayer({ videoId, title = 'Video' }: YouTubePlayerProps) 
           className="absolute inset-0 flex cursor-pointer items-center justify-center rounded-[inherit] focus-visible:outline-2 focus-visible:-outline-offset-8 focus-visible:outline-fd-ring"
           aria-label={`Play ${title}`}
         >
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-(--ummit-accent) text-fd-foreground shadow-lg transition-transform duration-300 group-hover:scale-110">
+          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-(--ummit-accent) text-fd-foreground shadow-lg transition-colors group-hover:bg-fd-primary group-hover:text-fd-primary-foreground">
             <svg
               className="h-7 w-7 translate-x-0.5"
               fill="currentColor"

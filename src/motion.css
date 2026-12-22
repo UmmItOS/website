@@ -97,19 +97,6 @@
     transition: none;
   }
 
-  /* Cards and the links to the next page lift under the pointer. Two ids, because app.css comes later. */
-  #nd-docs-layout #nd-page a[data-card].block,
-  #nd-docs-layout #nd-page > div:last-child > a {
-    transition:
-      transform 0.2s ease-out,
-      background 0.2s,
-      color 0.2s;
-  }
-  #nd-docs-layout #nd-page a[data-card].block:hover,
-  #nd-docs-layout #nd-page > div:last-child > a:hover {
-    transform: translateY(-3px);
-  }
-
   /* Release notes unfold. */
   #nd-page details {
     interpolate-size: allow-keywords;

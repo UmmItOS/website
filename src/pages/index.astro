@@ -205,7 +205,7 @@ const quickLinks = [
           type="button"
           value={installCommand}
           onclick="navigator.clipboard.writeText(this.value).then(() => { this.textContent = 'Copied'; setTimeout(() => { this.textContent = 'Copy' }, 2000) })"
-          class="min-w-24 cursor-pointer rounded-full bg-(--ummit-accent) px-5 py-3 text-sm font-semibold transition hover:bg-fd-primary hover:text-fd-primary-foreground active:scale-95"
+          class="min-w-24 cursor-pointer rounded-full bg-(--ummit-accent) px-5 py-3 text-sm font-semibold transition-colors hover:bg-fd-primary hover:text-fd-primary-foreground"
         >
           Copy
         </button>
@@ -369,7 +369,6 @@ const quickLinks = [
     background: var(--color-fd-card);
   }
 
-  .win:hover,
   .win:focus-within,
   .screen {
     border-color: transparent;
@@ -412,12 +411,16 @@ const quickLinks = [
       linear-gradient(var(--ummit-accent) 0 0),
       url('/harbour.avif') 58% 80% / auto 230%;
     background-blend-mode: normal, hue, normal;
-    transition: scale 0.7s cubic-bezier(0.05, 0.9, 0.1, 1);
+    transition: opacity 0.2s;
     content: '';
   }
 
+  .tile:hover {
+    background: var(--ummit-accent);
+  }
+
   .tile:hover::before {
-    scale: 1.08;
+    opacity: 0.7;
   }
 
   .tile h3 {
