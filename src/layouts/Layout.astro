@@ -1,5 +1,6 @@
 ---
 import '@/app.css';
+import SiteFooter from '@/components/SiteFooter.astro';
 import { HomeSearch } from '@/components/home-search';
 import { SEARCH_KEYS } from '@/lib/search-keys';
 import { OG_COMMON, SITE_URL } from '@/lib/seo';
@@ -82,5 +83,6 @@ const ogImageUrl = ogImage ? new URL(ogImage, siteUrl).href : undefined;
       </div>
     </div>
     <slot />
+    <SiteFooter />
   </body>
 </html>

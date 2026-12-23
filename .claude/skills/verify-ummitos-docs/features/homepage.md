@@ -87,6 +87,6 @@ Format of the timestamp: `assert-js|/Last built \d{4}-\d{2}-\d{2} \d{2}:\d{2} UT
 - The version also appears in the `fastfetch` readout. The `releases/latest` link targets the hero only.
 - The version is fetched at build time in the homepage frontmatter (`src/lib/version.ts` via `src/pages/index.astro`) from GitHub's `/releases/latest`, so it stays at what the build fetched until the next build; production likewise only refreshes on rebuild and deploy. In this isolated build it stays until `launch.sh --rebuild`. A mismatch is stale data first, not a bug.
 - When the GitHub request fails or is rate limited, `version.ts` falls back to the `(latest)` title in `content/docs/(latest)/meta.json` (`v1.14.0` on 2026-12-20), and only if that cannot be read to `v0.7.0`. So the `$latest` assertion can pass on the docs version even when the lookup failed, and it cannot tell the two apart whenever GitHub's latest tag equals the docs title. A `v0.7.0` there means both failed. The fallback is not driven.
-- `Last built` is the time of the isolated build, fixed in the homepage frontmatter when the build runs (`src/pages/index.astro`), and it is not production's time.
+- `Last built` is the time of the isolated build, fixed in the footer's frontmatter when the build runs (`src/components/SiteFooter.astro`), and it is not production's time.
 - The video thumbnail comes from `img.youtube.com`. Offline, the poster is empty but the play button and iframe logic still work.
 - Astro's dev toolbar shows only in development; this skill runs the production build.

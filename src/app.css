@@ -508,3 +508,8 @@ a[href^='/docs/v'] p + p {
     color: #111 !important;
   }
 }
+
+[data-search-full],
+[data-search-full] kbd {
+  border: 0;
+}
