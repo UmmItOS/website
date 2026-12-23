@@ -29,7 +29,7 @@ export default defineConfig({
       rehypeCodeOptions: { themes: { light: codeTheme, dark: codeTheme } },
     }),
   ],
-  // The blog. The docs take the theme from `press` above.
+  // The news. The docs take the theme from `press` above.
   markdown: { shikiConfig: { theme: codeTheme } },
   vite: {
     plugins: [tailwindcss()],

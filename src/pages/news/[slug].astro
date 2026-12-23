@@ -4,7 +4,7 @@ import Layout from '@/layouts/Layout.astro';
 import { AUTHOR, OG_SIZE, SITE_URL } from '@/lib/seo';
 
 export async function getStaticPaths() {
-  return (await getCollection('blog')).map((post) => ({ params: { slug: post.id }, props: { post } }));
+  return (await getCollection('news')).map((post) => ({ params: { slug: post.id }, props: { post } }));
 }
 
 const { post } = Astro.props;
@@ -18,13 +18,13 @@ const jsonLd = {
   description,
   datePublished: day,
   keywords: tags,
-  url: `${SITE_URL}/blog/${post.id}`,
-  image: `${SITE_URL}/og/blog/${post.id}.png`,
+  url: `${SITE_URL}/news/${post.id}`,
+  image: `${SITE_URL}/og/news/${post.id}.png`,
   author: { '@type': 'Person', ...AUTHOR },
 };
 ---
 
-<Layout title={`${title} | UmmItOS Blog`} description={description} canonical={`/blog/${post.id}`} ogType="article" ogImage={`/og/blog/${post.id}.png`} ogImageWidth={OG_SIZE.width} ogImageHeight={OG_SIZE.height} ogImageAlt={title}>
+<Layout title={`${title} | UmmItOS News`} description={description} canonical={`/news/${post.id}`} ogType="article" ogImage={`/og/news/${post.id}.png`} ogImageWidth={OG_SIZE.width} ogImageHeight={OG_SIZE.height} ogImageAlt={title}>
   <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />
   <Fragment slot="head">
     <meta name="author" content={AUTHOR.name} />

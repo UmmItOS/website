@@ -3,7 +3,7 @@ import { createElement } from 'react';
 import type { APIRoute } from 'astro';
 import { render } from 'takumi-js';
 import { OgCard, ogFonts } from '@/lib/og-card';
-import { blogCard, cardFor, homeCard, isFrozen, latestEquivalent, BLOG_DESCRIPTION, type Card } from '@/lib/seo';
+import { newsCard, cardFor, homeCard, isFrozen, latestEquivalent, NEWS_DESCRIPTION, type Card } from '@/lib/seo';
 import { source } from '@/lib/source';
 
 export const prerender = true;
@@ -19,9 +19,9 @@ export async function getStaticPaths() {
       props: { card: target ? cardFor(target) : homeCard() },
     });
   }
-  paths.push({ params: { slug: 'blog' }, props: { card: blogCard('Blog', BLOG_DESCRIPTION) } });
-  for (const { id, data } of await getCollection('blog')) {
-    paths.push({ params: { slug: `blog/${id}` }, props: { card: blogCard(data.title, data.description) } });
+  paths.push({ params: { slug: 'news' }, props: { card: newsCard('News', NEWS_DESCRIPTION) } });
+  for (const { id, data } of await getCollection('news')) {
+    paths.push({ params: { slug: `news/${id}` }, props: { card: newsCard(data.title, data.description) } });
   }
   return paths;
 }

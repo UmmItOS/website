@@ -168,7 +168,7 @@ export default app.config({
         return { loc: this.absoluteUrl(page.url), lastmod, priority: 0.8, alternates };
       },
       async additionalEntries() {
-        return (await getCollection('blog')).map(({ id, data }) => ({ loc: this.absoluteUrl(`/blog/${id}`), lastmod: data.date }));
+        return (await getCollection('news')).map(({ id, data }) => ({ loc: this.absoluteUrl(`/news/${id}`), lastmod: data.date }));
       },
     },
   }),
