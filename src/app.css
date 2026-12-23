@@ -3,7 +3,7 @@
 @import './motion.css';
 
 @theme {
-  --default-font-family: 'Inter', 'Inter Fallback', 'Inter Fallback Android', ui-sans-system, system-ui, sans-serif;
+  --default-font-family: 'Atkinson Hyperlegible Next', 'Atkinson Fallback', 'Atkinson Fallback Android', ui-sans-system, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', 'JetBrains Mono Fallback', ui-monospace, monospace;
 }
 

@@ -19,7 +19,7 @@ const FONT_LINKS: HeadTag[] = [
     tag: 'link',
     attrs: {
       rel: 'stylesheet',
-      href: 'https://fonts.googleapis.com/css2?family=EB+Garamond&family=Inter:wght@100..900&family=JetBrains+Mono:wght@400..700&display=swap',
+      href: 'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@200..800&family=EB+Garamond&family=JetBrains+Mono:wght@400..700&display=swap',
     },
   },
   // Inline, because Chrome drops the fade when it styles a page before the stylesheet with this rule is there.
