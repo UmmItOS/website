@@ -35,29 +35,8 @@
   --color-fd-overlay: #0d0d1680;
   --color-fd-background: #0d0d16;
   --color-fd-primary-foreground: #141423;
-}
-
-/* A Hyprland window: border size, radius, colours and the opening curve come from configs/hypr in the UmmItOS repo. */
-@property --fill {
-  syntax: '<color>';
-  inherits: false;
-  initial-value: #141423;
-}
-.win {
-  /* Not `hidden`: that makes a scroll container, and the timelines inside would follow it instead of the page. */
-  overflow: clip;
-  min-width: 0;
-  border-radius: 20px;
-}
-/* The border of the active window. */
-.win,
-#nd-page a[data-card].block,
-#nd-page > div:last-child > a {
-  border: 3px solid transparent;
-  background:
-    linear-gradient(var(--fill) 0 0) padding-box,
-    linear-gradient(45deg, #ac7af5, #c9a5fe, #5003c0, #ac7af5) border-box;
-  transition: --fill 0.2s;
+  /* The border of the active window. */
+  --active-border: linear-gradient(45deg, #ac7af5, #c9a5fe, #5003c0, #ac7af5) border-box;
 }
 
 :is(main, header, #nd-toc) :is(a, button, input):focus-visible,
@@ -187,10 +166,12 @@ kbd.keys {
   color: var(--color-fd-primary);
 }
 
-/* The shell draws its panels without lines, and gives the icon the only colour. */
+/* The shell draws its cards without lines, and gives the icon the only colour. */
 #nd-page [style*='--callout-color'],
 #nd-page figure.shiki,
-#nd-page .prose table {
+#nd-page .prose table,
+#nd-page a[data-card].block,
+#nd-page > div:last-child > a {
   border-color: transparent;
   border-radius: 16px;
   background: var(--color-fd-popover);
@@ -222,12 +203,12 @@ kbd.keys {
 /* Under the pointer a card gets the lighter panel colour. */
 #nd-page a[data-card].block,
 #nd-page > div:last-child > a {
-  --fill: var(--color-fd-popover);
   border-radius: 20px;
+  transition: background 0.2s;
 }
 #nd-page a[data-card].block:hover,
 #nd-page > div:last-child > a:hover {
-  --fill: var(--color-fd-secondary);
+  background: var(--color-fd-secondary);
 }
 #nd-page a[data-card].block > div:first-child {
   padding: 0.25rem 0;

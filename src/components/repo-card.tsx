@@ -54,7 +54,7 @@ export function RepoCard({
       href={`https://github.com/${owner}/${repo}`}
       target="_blank"
       rel="noreferrer noopener"
-      className="win group relative my-4 block p-5 no-underline [--fill:var(--color-fd-popover)] hover:[--fill:var(--color-fd-secondary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a78bfa]/70 focus-visible:ring-offset-2 focus-visible:ring-offset-fd-background"
+      className="group relative my-4 block overflow-hidden rounded-2xl bg-fd-popover p-5 no-underline transition-colors duration-300 ease-out hover:bg-fd-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a78bfa]/70 focus-visible:ring-offset-2 focus-visible:ring-offset-fd-background"
     >
       <div className="relative flex items-start gap-3">
         <span className="flex size-11 shrink-0 items-center justify-center rounded-xl text-fd-primary">
