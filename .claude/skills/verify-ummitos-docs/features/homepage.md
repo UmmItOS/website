@@ -12,8 +12,8 @@ The homepage looks like the UmmItOS desktop: a hero over the Harbour wallpaper w
 - `home-install` shows the one-command install using the `HEAD/setup.sh` URL, with a Copy button.
 - `home-installer` shows the installer's checklist, then its six steps, then the results, as the window scrolls by. With reduced motion the checklist stays.
 - `home-video` shows a poster with a play button, and loads the YouTube player only after a click.
-- `home-docs-cta` opens the docs from the `Read Documentation` button.
-- `home-links` links to the docs from the hero (`Install UmmItOS`), the install section, and the rows under "Explore the documentation" (`/docs/Installation`, `/docs/configuration`, `/docs/configuration/keybindings`, `/docs/Packages`). The footer links to `/docs` too.
+- `home-docs-cta` opens the install page from the `Install UmmItOS` button, the only button in the hero.
+- `home-links` links to the docs from the hero (`Install UmmItOS`), the install section, and the rows under "Explore the documentation" (`/docs/Installation`, `/docs/configuration`, `/docs/configuration/keybindings`, `/docs/Packages`). The footer lists more docs pages. Nothing links to `/docs` itself.
 
 ## How to get to it (user POV)
 
@@ -37,8 +37,8 @@ Preconditions:
 - **Watch the installer.** Run `assert-js|getComputedStyle(document.querySelector('.tui')).getPropertyValue('--step') === '0'` at the top of the page, then scroll `.tui` to the top edge and assert that `--step` is above 0. The window follows the scroll.
 - **Check the video before play.** Run `assert-count|button[aria-label="Play UmmItOS Demo"]|==|1` and `assert-count|iframe[src^="https://www.youtube.com/embed/"]|==|0`. A play button is shown and no player is loaded yet.
 - **Play the video.** Run `click|button[aria-label="Play UmmItOS Demo"]`, `waitfor|iframe[src^="https://www.youtube.com/embed/"]|5000`, then `shot|video-loaded`. The player iframe replaces the poster.
-- **Read the links.** Run `count|a[href="/docs"]` and so on: `/docs` twice (`Read Documentation` and the footer), `/docs/Installation` three times, and one each of `/docs/configuration`, `/docs/configuration/keybindings` and `/docs/Packages` (2026-12-22).
-- **Enter the docs.** Run `goto|/`, `click|a[href="/docs"]`, `assert-url|/docs`, `waitfor|#nd-sidebar|8000`, then `shot|after-cta`. The reader lands in the docs shell.
+- **Read the links.** Run `count|a[href="/docs"]` and so on: `/docs` never, `/docs/Installation` four times, and two each of `/docs/configuration`, `/docs/configuration/keybindings` and `/docs/Packages` (2026-12-23).
+- **Enter the docs.** Run `goto|/`, `click|a[href="/docs/Installation"]`, `assert-url|/docs/Installation`, `waitfor|#nd-sidebar|8000`, then `shot|after-cta`. The reader lands in the docs shell.
 
 The whole journey, as it was run:
 
@@ -70,8 +70,8 @@ $S/drive.mjs home-hero \
   'waitfor|iframe[src^="https://www.youtube.com/embed/"]|5000' \
   'shot|video-loaded' \
   'goto|/' \
-  'click|a[href="/docs"]' \
-  'assert-url|/docs' \
+  'click|a[href="/docs/Installation"]' \
+  'assert-url|/docs/Installation' \
   'waitfor|#nd-sidebar|8000' \
   'shot|after-cta'
 ```

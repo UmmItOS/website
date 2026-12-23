@@ -17,7 +17,7 @@ Every docs page shares one shell: a sidebar that groups pages under Install, Con
 
 ## How to get to it (user POV)
 
-- Choose `Read Documentation` on the homepage, which opens `/docs`.
+- Choose `Install UmmItOS` on the homepage, which opens `/docs/Installation`.
 - Open any `/docs/<Page>` URL directly, for example `/docs/Installation`.
 - Use the sidebar links, the previous and next links, the version dropdown, or search.
 
