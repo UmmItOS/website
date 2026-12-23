@@ -8,6 +8,6 @@ export const collections = {
   meta: defineCollection({ loader: metaLoader() }),
   blog: defineCollection({
     loader: glob({ base: './content/blog', pattern: '*.mdx' }),
-    schema: z.object({ title: z.string(), description: z.string(), date: z.date() }),
+    schema: z.object({ title: z.string(), description: z.string(), date: z.date(), tags: z.array(z.string()).default([]) }),
   }),
 };
