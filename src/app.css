@@ -31,7 +31,7 @@
   --color-fd-muted: #1e192d;
   --color-fd-secondary: #2c253e; /* bgTray */
   --color-fd-accent: #2c253e;
-  --color-fd-border: #2c253e;
+  --color-fd-border: transparent;
   --color-fd-overlay: #0d0d1680;
   --color-fd-background: #0d0d16;
   --color-fd-primary-foreground: #141423;
@@ -507,4 +507,16 @@ a[href^='/docs/v'] p + p {
     background: none !important;
     color: #111 !important;
   }
+}
+
+/* No lines between parts, so tone tells them apart. */
+.fd-scroll-container::-webkit-scrollbar-thumb {
+  background: var(--color-fd-secondary);
+}
+#fd-search-dialog-content,
+[data-side].rounded-xl {
+  background: var(--color-fd-popover);
+}
+#nd-page .prose tbody tr:nth-child(even) {
+  background: color-mix(in oklab, var(--color-fd-secondary) 45%, transparent);
 }

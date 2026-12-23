@@ -1,17 +1,12 @@
 ---
 import { Download, Keyboard, LayoutDashboard, Package } from 'lucide-react';
 import Layout from '@/layouts/Layout.astro';
-import Icon from '@/components/Icon.astro';
 import { Video } from '@/components/video';
 import { YouTubePlayer } from '@/components/youtube-player';
 import { getVersion } from '@/lib/version';
-import { AUTHOR, HOME_DESCRIPTION, HOME_JSON_LD, HOME_OG, HOME_TITLE } from '@/lib/seo';
+import { HOME_DESCRIPTION, HOME_JSON_LD, HOME_OG, HOME_TITLE } from '@/lib/seo';
 
 const version = await getVersion();
-
-// Same format as the old BUILD_TIME env value, computed at build time.
-const buildTime = new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
-const year = new Date().getFullYear();
 
 const installCommand = 'bash <(curl -fsSL https://raw.githubusercontent.com/UmmItOS/UmmItOS/HEAD/setup.sh)';
 
@@ -303,33 +298,6 @@ const quickLinks = [
         ))}
       </div>
     </section>
-
-    <footer class="border-t border-fd-border py-8">
-      <div class="col flex flex-col items-center justify-between gap-4 text-sm text-fd-muted-foreground md:flex-row">
-        <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
-          <span>
-            © {year}{' '}
-            <a href={AUTHOR.url} target="_blank" rel="noopener noreferrer me" class="py-1.5 transition-colors hover:text-fd-foreground">
-              {AUTHOR.name}
-            </a>
-          </span>
-          <a href="https://github.com/UmmItOS/UmmItOS/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" class="py-1.5 transition-colors hover:text-fd-foreground">
-            AGPL-3.0
-          </a>
-          <span>Last built {buildTime}</span>
-        </div>
-        <div class="flex items-center gap-4">
-          <a href="https://github.com/UmmItOS" target="_blank" rel="noopener noreferrer" class="flex items-center gap-1.5 py-1.5 transition-colors hover:text-fd-foreground">
-            <Icon name="mdi:github" size={16} />
-            GitHub
-          </a>
-          <a href="/docs" class="flex items-center gap-1.5 py-1.5 transition-colors hover:text-fd-foreground">
-            <Icon name="mdi:book-open-outline" size={16} />
-            Docs
-          </a>
-        </div>
-      </div>
-    </footer>
   </main>
 </Layout>
 

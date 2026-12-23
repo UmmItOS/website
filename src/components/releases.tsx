@@ -54,7 +54,7 @@ export async function Releases() {
   const latestTag = releases.find((r) => !r.prerelease)?.tag;
 
   return (
-    <div className="relative my-6 ml-1.5 border-l border-fd-border pl-7">
+    <div className="relative my-6 ml-1.5 border-l border-fd-secondary pl-7">
       {releases.map((r) => {
         const isLatest = r.tag === latestTag;
         const badge = isLatest ? 'Latest' : r.prerelease ? 'Pre-release' : null;
