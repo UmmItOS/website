@@ -1,7 +1,6 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Layout from '@/layouts/Layout.astro';
-import { Video } from '@/components/video';
 import { OG_SIZE } from '@/lib/seo';
 
 export async function getStaticPaths() {
@@ -20,7 +19,7 @@ const { Content } = await render(post);
     </time>
     <h1 class="mt-2 mb-8 font-(family-name:--font-eb-garamond) text-5xl leading-[1.05] text-balance">{title}</h1>
     <article class="prose">
-      <Content components={{ Video }} />
+      <Content />
     </article>
   </main>
 </Layout>
