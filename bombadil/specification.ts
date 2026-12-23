@@ -16,7 +16,8 @@ const harmless = [
 /** No error in the page, apart from the harmless ones above. */
 export const noUnknownErrors = always(() => errors.current.every((e) => harmless.some((known) => known.test(e))));
 
-const search = extract(({ document }) => ({ typing: document.activeElement?.matches('[role="dialog"] input') ?? false, open: Boolean(document.querySelector('[role="dialog"] input')), results: Boolean(document.querySelector('[role="dialog"] [role="option"]')) }));
+// Without `data-open` the dialog is on its way out, which takes 0.3 s.
+const search = extract(({ document }) => ({ typing: document.activeElement?.matches('[role="dialog"][data-open] input') ?? false, open: Boolean(document.querySelector('[role="dialog"][data-open] input')), results: Boolean(document.querySelector('[role="dialog"] [role="option"]')) }));
 const SLASH = 191;
 // Clicks always move on, so now and then the reader stays. Without this hardly any state shows a page that has been here for long.
 const stay = registerCustomAction('stay', (_, window) => new Promise((done) => window.setTimeout(done, 2000)));
@@ -33,6 +34,7 @@ export const browse = weighted([
   // Random text finds nothing, so most of the searches use letters that the docs are full of.
   [6, actions(() => (search.current.typing && !search.current.results ? [{ TypeText: { text: { Regexp: '(in|up|sh|ke|wa)[a-z]{0,2}' } } }] : []))],
   [2, actions(() => [{ PressKey: { code: SLASH } }])],
+  [6, actions(() => (search.current.typing ? [{ PressKey: { code: SLASH } }] : []))],
   [2, actions(() => [stay()])],
 ]);
 
@@ -107,8 +109,8 @@ export const resultsCanBeReached = always(() => parts.current.end <= parts.curre
 /** A clip on a touch screen shows its controls. */
 export const clipHasControls = settled(() => parts.current.controls);
 const pressed = extract(({ lastAction }) => (typeof lastAction === 'object' && lastAction && 'PressKey' in lastAction ? lastAction.PressKey.code : 0));
-/** `/` opens the search, and is a letter like any other in it. */
-export const slashIsALetter = always(now(() => search.current.typing).implies(next(() => pressed.current !== SLASH || search.current.open)));
+/** `/` opens the search, and is a letter like any other in it. A page that has just come in closes the search too. */
+export const slashIsALetter = always(now(() => search.current.typing).implies(next(() => pressed.current !== SLASH || search.current.open || page.current.rested < 500)));
 
 const clips = extract(({ document }) =>
   [...document.querySelectorAll('.screen')].map((screen) => ({
