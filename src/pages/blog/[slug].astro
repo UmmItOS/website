@@ -1,0 +1,39 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '@/layouts/Layout.astro';
+import { Video } from '@/components/video';
+import { OG_SIZE } from '@/lib/seo';
+
+export async function getStaticPaths() {
+  return (await getCollection('blog')).map((post) => ({ params: { slug: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { title, description, date } = post.data;
+const { Content } = await render(post);
+---
+
+<Layout title={`${title} | UmmItOS Blog`} description={description} canonical={`/blog/${post.id}`} ogType="article" ogImage={`/og/blog/${post.id}.png`} ogImageWidth={OG_SIZE.width} ogImageHeight={OG_SIZE.height} ogImageAlt={title}>
+  <main class="mx-auto w-full max-w-3xl flex-1 px-4 py-14 md:py-20">
+    <time datetime={date.toISOString().slice(0, 10)} class="text-sm text-fd-muted-foreground">
+      {date.toLocaleDateString('en-GB', { dateStyle: 'long', timeZone: 'UTC' })}
+    </time>
+    <h1 class="mt-2 mb-8 font-(family-name:--font-eb-garamond) text-5xl leading-[1.05] text-balance">{title}</h1>
+    <article class="prose">
+      <Content components={{ Video }} />
+    </article>
+  </main>
+</Layout>
+
+<style>
+  article :global(pre) {
+    padding: 0.75rem 1rem;
+    border-radius: 16px;
+  }
+
+  article :global(pre code) {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+</style>

@@ -129,6 +129,15 @@ export function cardFor(page: Page): Card {
   };
 }
 
+export const BLOG_DESCRIPTION = 'News and notes about UmmItOS, the Arch Linux and Hyprland desktop from Hong Kong.';
+export const blogCard = (title: string, blurb: string): Card => ({
+  title,
+  blurb: shorten(blurb, 108),
+  section: 'Blog',
+  poster: DEFAULT_POSTER,
+  version: docsVersion(),
+});
+
 export const homeCard = (): Card => ({
   title: 'Built for power users',
   blurb: "Hong Kong's first Linux distribution, on Arch Linux and Hyprland.",

@@ -1,3 +1,4 @@
+import { getCollection } from 'astro:content';
 import { createPress, recommendedPreset } from '@fumapress/astro/config';
 import { docsSource } from './src/lib/source';
 import { AUTHOR, OG_COMMON, SITE_NAME, isFrozen, latestEquivalent, ogImageFor, searchTitle } from './src/lib/seo';
@@ -165,6 +166,9 @@ export default app.config({
           this.getPageAlternates(page),
         ]);
         return { loc: this.absoluteUrl(page.url), lastmod, priority: 0.8, alternates };
+      },
+      async additionalEntries() {
+        return (await getCollection('blog')).map(({ id, data }) => ({ loc: this.absoluteUrl(`/blog/${id}`), lastmod: data.date }));
       },
     },
   }),
