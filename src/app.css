@@ -38,11 +38,6 @@
 }
 
 /* A Hyprland window: border size, radius, colours and the opening curve come from configs/hypr in the UmmItOS repo. */
-@property --border-angle {
-  syntax: '<angle>';
-  inherits: false;
-  initial-value: 45deg;
-}
 @property --fill {
   syntax: '<color>';
   inherits: false;
@@ -54,28 +49,15 @@
   min-width: 0;
   border-radius: 20px;
 }
-/* The border of the active window. Its colours turn as with `borderangle`, once in 5 s, but only under the pointer: a border that never rests has the browser draw the whole window again for every frame. */
-@keyframes border-turn {
-  to {
-    --border-angle: 405deg;
-  }
-}
+/* The border of the active window. */
 .win,
 #nd-page a[data-card].block,
 #nd-page > div:last-child > a {
   border: 3px solid transparent;
   background:
     linear-gradient(var(--fill) 0 0) padding-box,
-    linear-gradient(var(--border-angle), #ac7af5, #c9a5fe, #5003c0, #ac7af5) border-box;
+    linear-gradient(45deg, #ac7af5, #c9a5fe, #5003c0, #ac7af5) border-box;
   transition: --fill 0.2s;
-  animation: border-turn 5s linear infinite var(--turn, paused);
-}
-@media (prefers-reduced-motion: no-preference) {
-  .win:is(:hover, :focus-within),
-  #nd-page a[data-card].block:hover,
-  #nd-page > div:last-child > a:hover {
-    --turn: running;
-  }
 }
 
 :is(main, header, #nd-toc) :is(a, button, input):focus-visible,

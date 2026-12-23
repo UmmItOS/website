@@ -434,9 +434,7 @@ const quickLinks = [
     order: -1;
     flex: 0 0 100%;
     margin-bottom: 0.5rem;
-    animation:
-      popin 0.7s cubic-bezier(0.05, 0.9, 0.1, 1.15),
-      border-turn 5s linear infinite var(--turn, paused);
+    animation: popin 0.7s cubic-bezier(0.05, 0.9, 0.1, 1.15);
   }
 
   @keyframes popin {
@@ -459,7 +457,6 @@ const quickLinks = [
   .screen :global(.not-prose) {
     border: 0;
     background: none;
-    animation: none;
     border-radius: 0;
   }
 
@@ -639,16 +636,10 @@ const quickLinks = [
       }
 
       .win:not(.screen) {
-        /* The border turns too, see app.css. */
-        animation-name: rise, border-turn;
-        animation-duration: auto, 5s;
-        animation-timing-function: ease-out, linear;
-        animation-iteration-count: 1, infinite;
-        animation-fill-mode: both, none;
-        animation-play-state: running, var(--turn, paused);
-        animation-timeline: view(), auto;
-        animation-range-start: cover var(--delay, 0rem), normal;
-        animation-range-end: cover calc(14rem + var(--delay, 0rem)), normal;
+        animation-name: rise;
+        animation-timing-function: ease-out;
+        animation-range-start: cover var(--delay, 0rem);
+        animation-range-end: cover calc(14rem + var(--delay, 0rem));
       }
 
       .wallpaper {
