@@ -129,11 +129,11 @@ export function cardFor(page: Page): Card {
   };
 }
 
-export const BLOG_DESCRIPTION = 'News and notes about UmmItOS, the Arch Linux and Hyprland desktop from Hong Kong.';
-export const blogCard = (title: string, blurb: string): Card => ({
+export const NEWS_DESCRIPTION = 'News and notes about UmmItOS, the Arch Linux and Hyprland desktop from Hong Kong.';
+export const newsCard = (title: string, blurb: string): Card => ({
   title,
   blurb: shorten(blurb, 108),
-  section: 'Blog',
+  section: 'News',
   poster: DEFAULT_POSTER,
   version: docsVersion(),
 });

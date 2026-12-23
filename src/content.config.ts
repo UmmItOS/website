@@ -6,8 +6,8 @@ import { metaLoader, pageLoader } from '@fumadocs/astro/loaders';
 export const collections = {
   docs: defineCollection({ loader: pageLoader() }),
   meta: defineCollection({ loader: metaLoader() }),
-  blog: defineCollection({
-    loader: glob({ base: './content/blog', pattern: '*.mdx' }),
-    schema: z.object({ title: z.string(), description: z.string(), date: z.date() }),
+  news: defineCollection({
+    loader: glob({ base: './content/news', pattern: '*.mdx' }),
+    schema: z.object({ title: z.string(), description: z.string(), date: z.date(), tags: z.array(z.string()).default([]) }),
   }),
 };

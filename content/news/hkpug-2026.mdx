@@ -1,0 +1,115 @@
+---
+title: "HKPUG 2026: UmmItOS, my own Linux distro"
+description: "Slides and notes of my talk at the Hong Kong Python User Group (HKPUG) Year-End Feast 2026: why I build UmmItOS, how I build it, and how I test it."
+date: 2026-12-23
+tags: [HKPUG, Hong Kong Python User Group, Python, UmmItOS, Arch Linux, Hyprland, Quickshell]
+---
+
+![UmmItOS, my own Linux distro. Why I build it, how I build it, and how I test it.](./hkpug-2026/01.webp)
+
+These are the slides, page by page. The event is the [HKPUG Year-End Feast 2026](https://www.meetup.com/pythonhk/events/317368327/).
+
+The slides are code too. TypeScript and PptxGenJS build the PowerPoint file, and the text is all in `slides.ts`. Get the [source code on GitHub](https://github.com/UmmItOS/hkpug-ummitos-presentation) or the [PDF](https://github.com/UmmItOS/hkpug-ummitos-presentation/blob/master/ummitos-5min.pdf).
+
+## Hi, I'm Leon LAM, aka UmmItKin, hence UmmItOS
+
+![QR code for lamkin.me](./hkpug-2026/02.webp)
+
+My nickname is UmmItKin, so my distro is called UmmItOS. I'm a year 3 InfoSec student at HKMU, and I play CTF with HeapUnderflow and ICEDTEA. I also like ricing Arch, and UmmItOS is where that went.
+
+More about me is on [lamkin.me](https://lamkin.me).
+
+## Why build my own distro?
+
+![The UmmItOS organisation page on GitHub](./hkpug-2026/03.webp)
+
+Because it is fun. Because no one had made the one I wanted. Because it sounds cool. And it is awesome to maintain something I use every day.
+
+## Arch, Hyprland and one shell
+
+![kitty running fastfetch on UmmItOS](./hkpug-2026/04.webp)
+
+Underneath, UmmItOS is Arch Linux, and Hyprland manages the windows. The part I wrote is the shell, one Quickshell application in QML. It draws the bar, the launcher, the lock screen and the settings.
+
+That used to be seven programs. Now one theme covers all of it, in English, Cantonese or Taiwanese Mandarin.
+
+## Install Arch, unattended
+
+![The installer on the Arch ISO asks for the disk, a user name and a password](./hkpug-2026/05.webp)
+
+On an empty machine, boot the official Arch ISO and run one command. It asks for the disk, a user name and a password. Then `archinstall` runs in silent mode. Option 2 encrypts the disk with LUKS.
+
+```sh
+bash <(curl -fsSL https://raw.githubusercontent.com/UmmItOS/UmmItOS/HEAD/install/archinstall/install.sh)
+```
+
+Careful, it wipes that disk.
+
+## First boot finishes the job
+
+![The console of a virtual machine at first boot](./hkpug-2026/06.webp)
+
+On first boot, a systemd unit clones the newest release, runs the same installer with no questions, and reboots to the login screen. The picture is a test run in a virtual machine.
+
+## Already on Arch? One bash command
+
+![The checklist of the installer](./hkpug-2026/07.webp)
+
+On Arch or EndeavourOS, run one command as your normal user. You get a checklist, so you can take only the dotfiles if you like. It asks before it replaces your configs.
+
+```sh
+bash <(curl -fsSL https://raw.githubusercontent.com/UmmItOS/UmmItOS/HEAD/setup.sh)
+```
+
+There is no NVIDIA support.
+
+## A shell key is one IPC call
+
+![The application launcher, and the shell() function](./hkpug-2026/08.webp)
+
+This is the idea to take home. Hyprland's config is Lua, so a key can run a function. `shell()` takes a target and a function name, and sends a message to the shell, which is already running.
+
+```lua
+local function shell(target, fn)
+    return run("qs -c ummitos ipc call " .. target .. " " .. fn)
+end
+```
+
+So `Super + Enter` says `launcher apps`, and `Super + M` says `sao toggle`.
+
+## Test it from a terminal
+
+![IPC calls typed in a terminal, with their answers](./hkpug-2026/09.webp)
+
+This is also how I test it. The shell has 27 targets with 70 functions, so I can open a screen without pressing a key.
+
+```sh
+qs -c ummitos ipc show
+qs -c ummitos ipc call sao toggle
+```
+
+One trap: a typo still exits 0, so read the reply.
+
+## Test the whole system in a VM
+
+![Two test reports: 36 passed and 70 passed, 0 failed](./hkpug-2026/10.webp)
+
+I test the whole system in QEMU. A script installs Arch on an empty disk, plain and encrypted, until the login prompt. Another boots the live ISO and checks the desktop. Shell changes run in a hidden second Hyprland.
+
+Real hardware is not covered.
+
+## Live demo
+
+![The SAO menu, the wheel that converts pictures, and the red alarm of the lock screen](./hkpug-2026/11.webp)
+
+- **`Super + M`** opens the SAO menu. HP is the battery, MP is free memory, and the level is the days since the last reboot, plus one.
+- **`Super + I`** opens the GTA wheel. Drop pictures on it and click a format to convert them.
+- **`qs -c ummitos ipc call lock alarm`** opens the intruder alarm. It has no key, only the call. You also get it after two wrong passwords. The siren plays, and if there is a camera, it records you.
+
+## Take a part, ask a question
+
+![QR code for github.com/UmmItOS/UmmItOS](./hkpug-2026/12.webp)
+
+Everything is on [GitHub](https://github.com/UmmItOS/UmmItOS), and you do not need all of it. Borrow `shell()`, `Theme.qml` or `install.sh`. `Theme.qml` keeps every colour and size in one file.
+
+If someone had to start from scratch with your setup, what would you give them first?
