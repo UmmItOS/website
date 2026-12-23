@@ -1,7 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Layout from '@/layouts/Layout.astro';
-import { OG_SIZE } from '@/lib/seo';
+import { AUTHOR, OG_SIZE, SITE_URL } from '@/lib/seo';
 
 export async function getStaticPaths() {
   return (await getCollection('blog')).map((post) => ({ params: { slug: post.id }, props: { post } }));
@@ -10,9 +10,20 @@ export async function getStaticPaths() {
 const { post } = Astro.props;
 const { title, description, date } = post.data;
 const { Content } = await render(post);
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: title,
+  description,
+  datePublished: date.toISOString().slice(0, 10),
+  url: `${SITE_URL}/blog/${post.id}`,
+  image: `${SITE_URL}/og/blog/${post.id}.png`,
+  author: { '@type': 'Person', ...AUTHOR },
+};
 ---
 
 <Layout title={`${title} | UmmItOS Blog`} description={description} canonical={`/blog/${post.id}`} ogType="article" ogImage={`/og/blog/${post.id}.png`} ogImageWidth={OG_SIZE.width} ogImageHeight={OG_SIZE.height} ogImageAlt={title}>
+  <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')} />
   <main class="mx-auto w-full max-w-3xl flex-1 px-4 py-14 md:py-20">
     <time datetime={date.toISOString().slice(0, 10)} class="text-sm text-fd-muted-foreground">
       {date.toLocaleDateString('en-GB', { dateStyle: 'long', timeZone: 'UTC' })}
