@@ -37,7 +37,7 @@ addEventListener('pageshow', done);}`,
     // 2. A link at the foot of the page keeps the focus, and Chromium scrolls the new page down to it.
     // 3. Before React has drawn the island it would show the old title and sidebar mark over the new text, so then the new page brings its own.
     // 4. The phone menu stays open over the next page after a tap on the version that is open already. After another version it stays on purpose.
-    // 5. React draws the title a moment after the text. The browser scrolls by the difference, so Back missed the place, each time by more. At the foot of a page that is right, because the page was too short for the place.
+    // 5. React draws the title a moment after the text. The browser scrolls by the difference, so Back missed the place, each time by more. At the foot of a page that is right, because the page was too short for the place. A second later it scrolls along again, for a phone that is turned.
     tag: 'script',
     attrs: {},
     children: `{const version = ({ pathname }) => /^v[0-9]/.exec(pathname.split('/')[2])?.input;
@@ -50,7 +50,12 @@ document.addEventListener('astro:before-swap', ({ from, to }) => {
   const page = document.querySelector('#nd-docs-layout');
   if (page && !Object.keys(page).some((key) => key.startsWith('__react'))) page.closest('astro-island')?.removeAttribute('data-astro-transition-persist');
 });
-document.addEventListener('astro:after-swap', () => { document.documentElement.style.overflowAnchor = scrollY < Math.floor(history.state?.scrollY ?? 0) ? '' : 'none'; });}`,
+document.addEventListener('astro:after-swap', () => {
+  const { style } = document.documentElement;
+  if (scrollY < Math.floor(history.state?.scrollY ?? 0)) return;
+  style.overflowAnchor = 'none';
+  setTimeout(() => { style.overflowAnchor = ''; }, 1000);
+});}`,
   },
   { tag: 'script', attrs: {}, children: SEARCH_KEYS },
 ];
