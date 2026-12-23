@@ -3,6 +3,7 @@ import { docsSource } from './src/lib/source';
 import { AUTHOR, OG_COMMON, SITE_NAME, isFrozen, latestEquivalent, ogImageFor, searchTitle } from './src/lib/seo';
 import { getVersionChanges } from './src/lib/version-changes';
 import { markVersionChanges } from './src/lib/version-change-marks';
+import { SEARCH_KEYS } from './src/lib/search-keys';
 import type { HeadTag, Plugin } from '@fumapress/core';
 
 const FONT_LINKS: HeadTag[] = [
@@ -30,6 +31,33 @@ const FONT_LINKS: HeadTag[] = [
 document.addEventListener('astro:before-preparation', (e) => { dataset.loading = ''; e.signal.addEventListener('abort', done); });
 addEventListener('pageshow', done);}`,
   },
+  {
+    // Astro keeps the React island of the page when the page changes, and throws away the rest of the body. Five things go wrong then. It has to run before the listener of @fumadocs/astro, so it is in the head.
+    // 1. An open menu or search is in the body, but its state and the blur behind it are in the island. So Escape closes them, at the start and once more for one that was opened meanwhile.
+    // 2. A link at the foot of the page keeps the focus, and Chromium scrolls the new page down to it.
+    // 3. Before React has drawn the island it would show the old title and sidebar mark over the new text, so then the new page brings its own.
+    // 4. The phone menu stays open over the next page after a tap on the version that is open already. After another version it stays on purpose.
+    // 5. React draws the title a moment after the text. The browser scrolls by the difference, so Back missed the place, each time by more. At the foot of a page that is right, because the page was too short for the place. A second later it scrolls along again, for a phone that is turned.
+    tag: 'script',
+    attrs: {},
+    children: `{const version = ({ pathname }) => /^v[0-9]/.exec(pathname.split('/')[2])?.input;
+const close = () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+document.addEventListener('astro:before-preparation', close);
+document.addEventListener('astro:before-swap', ({ from, to }) => {
+  close();
+  if (version(from) === version(to)) document.querySelector('#nd-sidebar-mobile[data-state="open"] button[aria-label="Close Sidebar"]')?.click();
+  if (document.activeElement?.closest('#nd-page')) document.activeElement.blur();
+  const page = document.querySelector('#nd-docs-layout');
+  if (page && !Object.keys(page).some((key) => key.startsWith('__react'))) page.closest('astro-island')?.removeAttribute('data-astro-transition-persist');
+});
+document.addEventListener('astro:after-swap', () => {
+  const { style } = document.documentElement;
+  if (scrollY < Math.floor(history.state?.scrollY ?? 0)) return;
+  style.overflowAnchor = 'none';
+  setTimeout(() => { style.overflowAnchor = ''; }, 1000);
+});}`,
+  },
+  { tag: 'script', attrs: {}, children: SEARCH_KEYS },
 ];
 
 // Managed slugs carry the `docs` base; the seo helpers expect slugs without it.
@@ -63,7 +91,7 @@ function DocsFooter({ githubUrl }: { githubUrl?: string }) {
             strokeLinecap="round"
             strokeLinejoin="round"
             aria-hidden="true"
-            className="w-3.5 h-3.5 opacity-80 transition-transform group-hover:translate-x-0.5 group-hover:opacity-80"
+            className="w-3.5 h-3.5 opacity-80"
           >
             <path d="M15 3h6v6" />
             <path d="M10 14 21 3" />
@@ -177,7 +205,8 @@ export default app.config({
       });
     },
     providerProps: {
-      theme: { forcedTheme: 'dark', defaultTheme: 'dark', enableSystem: false },
+      // One theme, so there is no change to hide. The style that would hide it is gone after a change of page, and removing it then throws.
+      theme: { forcedTheme: 'dark', defaultTheme: 'dark', enableSystem: false, disableTransitionOnChange: false },
       search: {
         options: { type: 'static' },
         hotKey: [

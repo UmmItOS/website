@@ -4,6 +4,7 @@ import { shortcutKeys } from '@/lib/inline-code';
 import { getReleases } from '@/lib/releases';
 
 const markdown: Components = {
+  a: ({ href, children }) => <a href={href} target="_blank" rel="noreferrer noopener">{children}</a>,
   code({ children }) {
     const keys = shortcutKeys(String(children));
     if (keys) return <kbd className="keys">{keys.map((key, i) => [i ? ' + ' : '', <kbd key={key}>{key}</kbd>])}</kbd>;

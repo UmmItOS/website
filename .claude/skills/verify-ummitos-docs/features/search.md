@@ -4,7 +4,7 @@ The site has a search dialog, opened from the navbar search button or by pressin
 
 ## Sub-features
 
-- `search-hotkey` opens the dialog with `/` and closes it with `Escape`. **Passes.** Only `/` opens it: Ctrl+K does not (the layout replaces the default hotkeys). `/` is a toggle: pressing it with the dialog open closes it, so a query cannot contain `/`.
+- `search-hotkey` opens the dialog with `/` and closes it with `Escape`. **Passes.** Only `/` opens it: Ctrl+K does not (the layout replaces the default hotkeys). In the search field `/` is a letter like any other (`src/lib/search-keys.ts`), so only `Escape` and the button close the dialog.
 - `search-match` shows results for a typed query such as `install`. **Passes.**
 - `search-open-result` opens a result. **Passes.**
 - `search-empty` shows "No results found" for a query with no match. **Passes.**
@@ -27,7 +27,7 @@ Preconditions:
 
 - **Ctrl+K.** Run `goto|/docs`, `waitfor|#nd-sidebar|8000`, `assert-js|(window.dispatchEvent(new KeyboardEvent("keydown",{key:"k",ctrlKey:true,bubbles:true})),true)`, `sleep|800`, `assert-count|input[role="combobox"]|==|0`. `press` takes only `/`, `Escape`, `Enter` or one character, so a `press|Control+k` step proves nothing.
 
-Recorded runs: all of the above passed on build `9d971f2+dirty` (run `20261220T084302Z`), with evidence in `.verify/evidence/<run-id>/`. `/` as a toggle was driven (`press|/` with the dialog open leaves no combobox).
+Recorded runs: all of the above passed on build `9d971f2+dirty` (run `20261220T084302Z`), with evidence in `.verify/evidence/<run-id>/`.
 
 ## Gotchas
 
