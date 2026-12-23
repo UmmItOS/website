@@ -72,7 +72,7 @@ export function Video({
     <figure data-clip className="my-5">
       <div
         data-playing={clip.playing}
-        className="not-prose group relative overflow-hidden rounded-xl border border-fd-border shadow-lg"
+        className="win not-prose group relative shadow-lg"
       >
         <video
           ref={video}

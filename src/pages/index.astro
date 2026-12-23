@@ -359,24 +359,6 @@ const quickLinks = [
     mask-image: linear-gradient(#000 65%, transparent);
   }
 
-  /* A Hyprland window: border size, radius, colours and the opening curve come from configs/hypr in the UmmItOS repo. */
-  .win {
-    /* Not `hidden`: that makes a scroll container, and the timelines inside would follow it instead of the page. */
-    overflow: clip;
-    min-width: 0;
-    border: 3px solid var(--color-fd-secondary);
-    border-radius: 20px;
-    background: var(--color-fd-card);
-  }
-
-  .win:focus-within,
-  .screen {
-    border-color: transparent;
-    background:
-      linear-gradient(var(--color-fd-card) 0 0) padding-box,
-      var(--active-border);
-  }
-
   /* Tiled as Hyprland does it: each window takes half of the space that is left. */
   .tiles {
     display: grid;
@@ -416,7 +398,7 @@ const quickLinks = [
   }
 
   .tile:hover {
-    background: var(--ummit-accent);
+    --fill: var(--ummit-accent);
   }
 
   .tile:hover::before {
