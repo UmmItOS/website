@@ -53,8 +53,9 @@ const page = extract(({ document, window, lastAction }) => {
   const of = `${here} ${loading} ${fading} ${window.innerWidth}`;
   const clock = window.performance.now();
   const travelled = lastAction === 'Back' || lastAction === 'Forward';
-  // shortcut: Back some 20 ms after a click on a link leaves Astro's router with the address of one page and the text of another. No reader is that fast, so the run ignores this document from then on. Drop it when Astro has fixed that.
-  raced ||= travelled && view.loading;
+  // shortcut: Back in the 10 ms after the next page has arrived leaves Astro's router with the address of one page and the text of another. Rare, and the next link puts it right, so the run looks away until then. Drop it when Astro has fixed that.
+  const link = typeof lastAction === 'object' && lastAction && 'Click' in lastAction ? lastAction.Click.fingerprint.href : null;
+  raced = (raced && !(link?.startsWith('/') && !link.includes('#'))) || (travelled && view.loading);
   // Back and Forward can bring a page from the browser's memory, where its clock went on.
   if (view.of !== of || travelled) view = { of, since: clock, loading };
   return {
