@@ -52,31 +52,29 @@
   /* Not `hidden`: that makes a scroll container, and the timelines inside would follow it instead of the page. */
   overflow: clip;
   min-width: 0;
-  border: 3px solid var(--color-fd-secondary);
   border-radius: 20px;
-  background: var(--fill);
-  /* Without a list Chromium keeps turning the border, unseen, after the pointer has left. */
-  transition: border-color 0.1s linear;
 }
-/* The active one has a border of moving colours, one turn in 5 s as `borderangle` does it. A transition, because an animation here would replace the one that scrolls the cards in. */
-.win:is(:hover, :focus-within),
-.win.screen,
-#nd-page a[data-card].block:hover,
-#nd-page > div:last-child > a:hover {
-  border-color: transparent;
+/* The border of the active window. Its colours turn as with `borderangle`, once in 5 s, but only under the pointer: a border that never rests has the browser draw the whole window again for every frame. */
+@keyframes border-turn {
+  to {
+    --border-angle: 405deg;
+  }
+}
+.win,
+#nd-page a[data-card].block,
+#nd-page > div:last-child > a {
+  border: 3px solid transparent;
   background:
     linear-gradient(var(--fill) 0 0) padding-box,
     linear-gradient(var(--border-angle), #ac7af5, #c9a5fe, #5003c0, #ac7af5) border-box;
-  transition:
-    border-color 0.1s linear,
-    --fill 0.2s,
-    --border-angle 500s linear;
+  transition: --fill 0.2s;
+  animation: border-turn 5s linear infinite var(--turn, paused);
 }
 @media (prefers-reduced-motion: no-preference) {
   .win:is(:hover, :focus-within),
   #nd-page a[data-card].block:hover,
   #nd-page > div:last-child > a:hover {
-    --border-angle: calc(45deg + 100turn);
+    --turn: running;
   }
 }
 
@@ -207,12 +205,10 @@ kbd.keys {
   color: var(--color-fd-primary);
 }
 
-/* The shell draws its cards without lines, and gives the icon the only colour. */
+/* The shell draws its panels without lines, and gives the icon the only colour. */
 #nd-page [style*='--callout-color'],
 #nd-page figure.shiki,
-#nd-page .prose table,
-#nd-page a[data-card].block,
-#nd-page > div:last-child > a {
+#nd-page .prose table {
   border-color: transparent;
   border-radius: 16px;
   background: var(--color-fd-popover);
@@ -241,11 +237,10 @@ kbd.keys {
   background: color-mix(in srgb, var(--ummit-accent) 40%, var(--color-fd-secondary));
 }
 
-/* Under the pointer a card gets the lighter panel colour, and the border of the active window. */
+/* Under the pointer a card gets the lighter panel colour. */
 #nd-page a[data-card].block,
 #nd-page > div:last-child > a {
   --fill: var(--color-fd-popover);
-  border-width: 3px;
   border-radius: 20px;
 }
 #nd-page a[data-card].block:hover,

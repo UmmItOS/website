@@ -145,5 +145,16 @@
       animation-timeline: view();
       animation-range: entry;
     }
+    /* Cards also have the border that turns, see app.css. */
+    #nd-page .prose a[data-card].block {
+      animation-name: scroll-in, border-turn;
+      animation-duration: auto, 5s;
+      animation-timing-function: ease-out, linear;
+      animation-iteration-count: 1, infinite;
+      animation-fill-mode: backwards, none;
+      animation-play-state: running, var(--turn, paused);
+      animation-timeline: view(), auto;
+      animation-range: entry, normal;
+    }
   }
 }
