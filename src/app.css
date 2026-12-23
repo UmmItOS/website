@@ -35,49 +35,8 @@
   --color-fd-overlay: #0d0d1680;
   --color-fd-background: #0d0d16;
   --color-fd-primary-foreground: #141423;
-}
-
-/* A Hyprland window: border size, radius, colours and the opening curve come from configs/hypr in the UmmItOS repo. */
-@property --border-angle {
-  syntax: '<angle>';
-  inherits: false;
-  initial-value: 45deg;
-}
-@property --fill {
-  syntax: '<color>';
-  inherits: false;
-  initial-value: #141423;
-}
-.win {
-  /* Not `hidden`: that makes a scroll container, and the timelines inside would follow it instead of the page. */
-  overflow: clip;
-  min-width: 0;
-  border: 3px solid var(--color-fd-secondary);
-  border-radius: 20px;
-  background: var(--fill);
-  /* Without a list Chromium keeps turning the border, unseen, after the pointer has left. */
-  transition: border-color 0.1s linear;
-}
-/* The active one has a border of moving colours, one turn in 5 s as `borderangle` does it. A transition, because an animation here would replace the one that scrolls the cards in. */
-.win:is(:hover, :focus-within),
-.win.screen,
-#nd-page a[data-card].block:hover,
-#nd-page > div:last-child > a:hover {
-  border-color: transparent;
-  background:
-    linear-gradient(var(--fill) 0 0) padding-box,
-    linear-gradient(var(--border-angle), #ac7af5, #c9a5fe, #5003c0, #ac7af5) border-box;
-  transition:
-    border-color 0.1s linear,
-    --fill 0.2s,
-    --border-angle 500s linear;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .win:is(:hover, :focus-within),
-  #nd-page a[data-card].block:hover,
-  #nd-page > div:last-child > a:hover {
-    --border-angle: calc(45deg + 100turn);
-  }
+  /* The border of the active window. */
+  --active-border: linear-gradient(45deg, #ac7af5, #c9a5fe, #5003c0, #ac7af5) border-box;
 }
 
 :is(main, header, #nd-toc) :is(a, button, input):focus-visible,
@@ -241,16 +200,15 @@ kbd.keys {
   background: color-mix(in srgb, var(--ummit-accent) 40%, var(--color-fd-secondary));
 }
 
-/* Under the pointer a card gets the lighter panel colour, and the border of the active window. */
+/* Under the pointer a card gets the lighter panel colour. */
 #nd-page a[data-card].block,
 #nd-page > div:last-child > a {
-  --fill: var(--color-fd-popover);
-  border-width: 3px;
   border-radius: 20px;
+  transition: background 0.2s;
 }
 #nd-page a[data-card].block:hover,
 #nd-page > div:last-child > a:hover {
-  --fill: var(--color-fd-secondary);
+  background: var(--color-fd-secondary);
 }
 #nd-page a[data-card].block > div:first-child {
   padding: 0.25rem 0;

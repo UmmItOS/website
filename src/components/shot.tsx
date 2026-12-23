@@ -22,7 +22,7 @@ export function Shot({
         alt={alt ?? caption ?? ''}
         width={SIZES[src]?.[0]}
         height={SIZES[src]?.[1]}
-        className="win h-auto w-full shadow-lg"
+        className="h-auto w-full rounded-xl border border-fd-border shadow-lg"
       />
       {caption && (
         <figcaption className="mt-2 text-center text-sm text-fd-muted-foreground">
