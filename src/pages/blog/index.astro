@@ -1,0 +1,26 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '@/layouts/Layout.astro';
+import { BLOG_DESCRIPTION, OG_SIZE } from '@/lib/seo';
+
+const posts = (await getCollection('blog')).sort((a, b) => +b.data.date - +a.data.date);
+---
+
+<Layout title="Blog | UmmItOS" description={BLOG_DESCRIPTION} canonical="/blog" ogImage="/og/blog.png" ogImageWidth={OG_SIZE.width} ogImageHeight={OG_SIZE.height} ogImageAlt="UmmItOS blog">
+  <main class="mx-auto w-full max-w-3xl flex-1 px-4 py-14 md:py-20">
+    <h1 class="mb-10 font-(family-name:--font-eb-garamond) text-5xl">Blog</h1>
+    <ul class="flex flex-col gap-4">
+      {posts.map(({ id, data }) => (
+        <li>
+          <a href={`/blog/${id}`} class="block rounded-[20px] bg-fd-popover p-6 transition-colors hover:bg-fd-secondary">
+            <time datetime={data.date.toISOString().slice(0, 10)} class="text-sm text-fd-muted-foreground">
+              {data.date.toLocaleDateString('en-GB', { dateStyle: 'long', timeZone: 'UTC' })}
+            </time>
+            <h2 class="mt-1 mb-2 font-(family-name:--font-eb-garamond) text-3xl">{data.title}</h2>
+            <p class="text-fd-muted-foreground">{data.description}</p>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </main>
+</Layout>

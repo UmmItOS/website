@@ -1,0 +1,56 @@
+---
+title: A look inside UmmItOS
+description: "Notes for the five-minute UmmItOS talk at the HKPUG Year-End Feast 2026: the desktop, what is new, where the Python is, and how to try it."
+date: 2026-12-23
+---
+
+I have five minutes at the [HKPUG Year-End Feast 2026 — Python by the Slice](https://www.meetup.com/pythonhk/events/317368327/) to show UmmItOS. This page has the links, and the parts that do not fit in five minutes.
+
+- **When**: Wednesday 23 December 2026, 19:15 to 21:30 HKT. The UmmItOS talk is the first one, at 19:15.
+- **Where**: Room Y4702, 4/F, Yeung Kin Man Academic Building, City University of Hong Kong, Kowloon Tong
+- **Getting in**: without a CityU QR code, bring your HKID or passport and register at the visitor counter near Exit C of Kowloon Tong station.
+
+## What it is
+
+UmmItOS is an Arch Linux and Hyprland desktop with its own shell. An installer puts it on a fresh machine or on an Arch system you already have, and you pick each step from a checklist.
+
+<Video
+  mp4="/ummitos-dashboard.mp4"
+  webm="/ummitos-dashboard.webm"
+  poster="/ummitos-dashboard-poster.jpg"
+  caption="The dashboard opens from the clock on the bar."
+/>
+
+One [Quickshell](https://quickshell.org/) program, written in QML, draws the bar, launcher, notifications, lock screen, screenshots and settings. It replaced seven separate tools: Waybar, Rofi, Swaync, Wlogout, Swww, Hyprlock and Hyprshot. It speaks English, 廣東話 and 台灣華語.
+
+## What is new
+
+From [v1.14.0](https://github.com/UmmItOS/UmmItOS/releases/tag/v1.14.0):
+
+- **Neovim with NvChad** is the default editor.
+- **Soft reboot** in the session menu restarts everything except the kernel.
+- **Mask mode** hides the Wi-Fi, user and computer names, for when you share your screen.
+- **Countdown card** takes a venue, and exports and imports an iCalendar file.
+
+The [Changelog](/docs/Changelog) has every release.
+
+## Where the Python is
+
+Most of UmmItOS is QML and shell script. Python has two jobs:
+
+- **The installer.** [`gen-standard-config.py`](https://github.com/UmmItOS/UmmItOS/blob/master/install/archinstall/gen-standard-config.py) writes the config for `archinstall`, which is a Python program too. It makes you type the name of the disk twice before anything is erased, and saves the login details in a file that only its owner can read.
+- **The tests.** One script logs in to a virtual machine over its serial port and checks the live ISO. Another runs the updater in a pseudo-terminal with a fake package manager, so a test never changes the real system.
+
+These scripts use the standard library only.
+
+## Try it
+
+You need Arch Linux, a normal user, and an AMD or Intel GPU.
+
+```sh
+bash <(curl -fsSL https://raw.githubusercontent.com/UmmItOS/UmmItOS/HEAD/setup.sh)
+```
+
+- [Installation guide](/docs/Installation), with the live ISO if you only want to look
+- [Keybindings](/docs/configuration/keybindings)
+- [Source code](https://github.com/UmmItOS/UmmItOS) and [issues](https://github.com/UmmItOS/UmmItOS/issues)
