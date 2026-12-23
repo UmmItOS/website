@@ -33,7 +33,7 @@ addEventListener('pageshow', done);}`,
   },
   {
     // Astro keeps the React island of the page when the page changes, and throws away the rest of the body. Five things go wrong then. It has to run before the listener of @fumadocs/astro, so it is in the head.
-    // 1. An open menu or search is in the body, but its state and the blur behind it are in the island. So Escape closes them, at the start and once more for one that was opened meanwhile.
+    // 1. An open menu or search is in the body, but its state and the blur behind it are in the island. So Escape closes them, at the start and once more for one that was opened meanwhile. One that opens in the very moment of the change is not drawn yet, so its state is closed when the new page is there.
     // 2. A link at the foot of the page keeps the focus, and Chromium scrolls the new page down to it.
     // 3. Before React has drawn the island it would show the old title and sidebar mark over the new text, so then the new page brings its own.
     // 4. The phone menu stays open over the next page after a tap on the version that is open already. After another version it stays on purpose.
@@ -50,6 +50,7 @@ document.addEventListener('astro:before-swap', ({ from, to }) => {
   const page = document.querySelector('#nd-docs-layout');
   if (page && !Object.keys(page).some((key) => key.startsWith('__react'))) page.closest('astro-island')?.removeAttribute('data-astro-transition-persist');
 });
+document.addEventListener('astro:page-load', () => { if (!document.querySelector('[role="dialog"]')) close(); });
 document.addEventListener('astro:after-swap', () => {
   const { style } = document.documentElement;
   if (scrollY < Math.floor(history.state?.scrollY ?? 0)) return;
