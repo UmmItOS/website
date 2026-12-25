@@ -5,7 +5,7 @@ description: "The packages UmmItOS installs by default, grouped by role, with th
 
 ## Overview
 
-UmmItOS installs these packages by default. The full list lives in [`install/packages_main`](https://github.com/UmmItOS/UmmItOS/blob/v1.14.0/install/packages_main); the tables here summarise it.
+UmmItOS installs these packages by default. The full list lives in [`install/packages_main`](https://github.com/UmmItOS/UmmItOS/blob/v1.14.1/install/packages_main); the tables here summarise it.
 
 <Callout type="info">**As of v1.0.0-rc1**, a custom [Quickshell](https://quickshell.org/) desktop shell (QML) replaces the old Waybar + Rofi + Swaync + Wlogout + Swww + Hyprlock + Hyprshot stack. It now provides the bar, notifications, launcher, lock screen, wallpaper picker, screenshots and more. See [Desktop Shell](/docs/configuration/quickshell).</Callout>
 
@@ -42,7 +42,6 @@ UmmItOS installs these packages by default. The full list lives in [`install/pac
 | Clipboard History      | cliphist                        | Pacman          |
 | Color Picker           | hyprpicker                      | Pacman          |
 | Magnifier / Zoomer     | woomer                          | AUR             |
-| Emoji Picker           | Smile                           | AUR             |
 | Screenshot             | grim                            | Pacman          |
 | Screen Recording       | gpu-screen-recorder             | Pacman          |
 | QR Scanner             | zbar                            | Pacman          |
@@ -59,7 +58,7 @@ UmmItOS installs these packages by default. The full list lives in [`install/pac
 | Input Method           | fcitx5 + fcitx5-table-extra     | Pacman          |
 | Update checks          | pacman-contrib (`checkupdates`) | Pacman          |
 | AUR Helper             | paru                            | Git             |
-| Archive Tool           | 7zip, which unpacks SF Pro (newer than v1.14.0) | Pacman |
+| Archive Tool           | 7zip, which unpacks SF Pro      | Pacman          |
 
 ## Theming & Fonts
 
@@ -68,14 +67,14 @@ UmmItOS installs these packages by default. The full list lives in [`install/pac
 | GTK Theme              | Orchis                          | Pacman          |
 | Icon Theme             | Papirus                         | Pacman          |
 | Cursor Theme           | Bibata                          | AUR             |
-| Fonts                  | JetBrains Mono (+ Nerd), Material Symbols, Overpass, SF Pro, WQY Zenhei, GNU FreeFont, Noto Emoji, Noto CJK (Traditional Chinese) | Pacman, and Apple for SF Pro (the AUR up to v1.14.0) |
+| Fonts                  | JetBrains Mono (+ Nerd), Material Symbols, Overpass, SF Pro, WQY Zenhei, GNU FreeFont, Noto Emoji, Noto CJK (Traditional Chinese) | Pacman, and Apple for SF Pro |
 
 ## Hardware-specific
 
 | Module Type            | Package                         | Source          |
 |------------------------|---------------------------------|-----------------|
 | GPU (AMD)              | vulkan-radeon, mesa, xf86-video-amdgpu, lib32 drivers | Pacman |
-| GPU (Intel, newer than v1.14.0) | vulkan-intel, mesa, intel-media-driver, lib32 drivers | Pacman |
+| GPU (Intel)            | vulkan-intel, mesa, intel-media-driver, lib32 drivers | Pacman |
 | Brightness (laptop)    | brightnessctl                   | Pacman          |
 
 <Callout type="warn">NVIDIA GPUs are not supported. GPU packages install only for the GPUs that are detected, and laptop packages only when a battery is detected.</Callout>

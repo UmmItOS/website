@@ -18,7 +18,7 @@ Three Settings pages handle upkeep without typing commands:
 
 - **Update**: lists pending system updates (checking is manual, via **Check**) and runs a full upgrade. For UmmItOS itself it follows the linked clone. A clone on a release shows its version, says when a newer release is out, and its **Update** button fetches the tags and checks out the newest stable release with its submodules. A clone on a branch shows how many commits it is behind, and **Pull** runs `git pull --ff-only`. Both buttons are disabled while an upgrade is running and time out after 60 seconds.
 - **Packages**: lists the installer packages that are missing on your system and installs them in one click.
-- **Cache** (newer than v1.14.0): empties package, build and download caches (see [Cleaning caches](#cleaning-caches)).
+- **Cache**: empties package, build and download caches (see [Cleaning caches](#cleaning-caches)).
 
 ## The upgrade TUI
 
@@ -38,11 +38,25 @@ Run it with `Super + Shift + Return`, the bar's update button, or `update.sh` di
 
 When it finishes, the results screen offers **Reboot now**, **Run again**, **Change the selection**, **Open a shell**, and **Exit**. On **Reboot now**, press `s` to switch to a soft reboot (`systemctl soft-reboot`). The row then shows "soft reboot". A soft reboot restarts userspace only and keeps the running kernel. After a kernel update it does a full reboot instead, and says so.
 
+### While an upgrade installs
+
+You can cancel the pacman step while it downloads. Once the install starts, it runs in the background:
+
+- **Closing the window or pressing `Ctrl + C` does not stop it.** To cancel, answer `n` when pacman asks. If you close the window, a notice offers **Show progress**, and another tells you when the upgrade finishes or fails. Opening the updater again also shows the progress.
+- **Shutdown, sleep, the power key and the laptop lid are held back** until it ends.
+- **The old kernel stays bootable** until the new one has its boot image. A power cut can still damage the files being written at that moment.
+
+If the upgrade stops part way, run the updater again before you restart.
+
+<Callout type="info">To keep the old kernel, the updater turns off the pacman hook that deletes kernel files. If you later remove a kernel package, delete its files from `/boot` yourself.</Callout>
+
+### Arch news notices
+
 The shell also checks for Arch news a while after login and every few hours. A new item from the past week is sent once as a critical notice.
 
 ## Cleaning caches
 
-Newer than v1.14.0, Settings has a **Cache** page. It lists the caches on your machine that have something to remove, with their sizes. Every row starts ticked, and a click changes it.
+The **Cache** page in Settings lists the caches on your machine that have something to remove, with their sizes. Every row starts ticked, and a click changes it.
 
 | Cache | What a clean removes |
 |-------|----------------------|
@@ -66,7 +80,7 @@ Hyprland keeps your own copy of its config. A new rule, or the **One window per 
 
 ## Health check
 
-Press `Super + H` to run a health check (`doctor.sh`). It reports, without changing anything, whether:
+Press `Super + H` to run a health check (`doctor.sh`). It reports whether:
 
 - the repo and its submodules are present,
 - the shell is linked to the repo and loaded cleanly,
@@ -74,7 +88,12 @@ Press `Super + H` to run a health check (`doctor.sh`). It reports, without chang
 - packages, the input method, dotfiles, autostart, and services are in order,
 - a Docker container whose health check runs more often than every 30 seconds, which starts a process all day. The warning names the container and suggests 30 seconds or more in the compose file, or stopping it.
 
-The only repair it makes is `doctor.sh --fix scripts`, which copies the repo's scripts to `~/script`. When those scripts differ, the panel shows an **Update ~/script** button that does the same. It also runs once quietly at shell start and sends a notice only on a failure.
+It also runs once quietly at shell start and sends a notice only on a failure.
+
+It makes two repairs:
+
+- **Screen capture rule**, on its own at every check. If `~/.config/hypr/hyprland/permissions.lua` has no rule for the shell, Hyprland asks at every login whether the shell may capture the screen. The health check backs the file up beside the original and adds the rule. The question stops at the login after that.
+- **Scripts**, only when you ask. When `~/script` differs from the repo, the panel shows an **Update ~/script** button. It does the same as `doctor.sh --fix scripts`.
 
 <Callout type="info">Run the health check first after a `git pull` on another machine, to catch anything the pull left out of step.</Callout>
 
@@ -95,14 +114,34 @@ bind("Shell", "ALT + Alt_R", hl.dsp.global("quickshell:switcherCommit"), "Releas
 
 v1.14.0 adds the `ripgrep` and `fcitx5-table-extra` packages and makes Neovim with NvChad the default editor. An existing install keeps what it has. Install the packages with `paru -S ripgrep fcitx5-table-extra`. To try NvChad, move your own `~/.config/nvim` aside, copy `configs/nvim` from the repository there, and start `nvim`, which downloads the plugins on its first launch. The new one window per workspace default only reaches you if your `windowrules.lua` is current (see [Meetings and windows](/docs/configuration/meetings)).
 
-Newer than v1.14.0, the installer takes the SF Pro font from Apple instead of the AUR. An install that has the AUR package keeps working. To switch, run both commands from the repository folder, or the font is installed twice. The script needs the `7zip` package.
+### To v1.14.1
 
-```shell
-./install/sf-pro.sh
-sudo pacman -Rns otf-apple-sf-pro
-```
+Update the repository first, then work through these steps in its folder.
 
-The Cache page needs `cache.sh`. A shell linked to a clone already finds it. Otherwise press `Super + H`, then click **Update ~/script**.
+1. Press `Super + H`, then click **Update ~/script** if it appears. `Super + Shift + Return` runs the updater from `~/script`, so the [safer upgrade](#while-an-upgrade-installs) reaches you only with the new scripts. The Cache page needs them too, unless your shell is linked to a clone.
+
+2. Remove the capability that lets `gsr-kms-server` read the screen past Hyprland's permission checks. The install menu did not do this before v1.14.1:
+
+   ```shell
+   sudo install -Dm644 configs/pacman/ummitos-gsr-nocap.hook /etc/pacman.d/hooks/ummitos-gsr-nocap.hook
+   sudo setcap -r /usr/bin/gsr-kms-server
+   ```
+
+3. If you have the AUR package `otf-apple-sf-pro`, switch to the SF Pro font from Apple. Run both commands, or the font is installed twice. The script needs the `7zip` package (`sudo pacman -S 7zip`):
+
+   ```shell
+   ./install/sf-pro.sh
+   sudo pacman -Rns otf-apple-sf-pro
+   ```
+
+4. UmmItOS no longer includes the Smile emoji picker or its `Alt + E` shortcut. Your install keeps both. To remove them, delete the `ALT + E` line from `~/.config/hypr/hyprland/shortcuts.lua`, then run the commands below. The second one puts the emoji font back, because removing Smile can remove it:
+
+   ```shell
+   sudo pacman -Rs smile
+   paru -S --asexplicit noto-fonts-emoji
+   ```
+
+### From before v1.6.0
 
 An install made before v1.6.0 also needs two small changes:
 
@@ -113,12 +152,7 @@ An install made before v1.6.0 also needs two small changes:
 lock_cmd = bash ~/script/hypr/lock/lock.sh
 ```
 
-Screen recording needs the `gpu-screen-recorder` package, which replaces `wl-screenrec`. You can remove the old one with `paru -Rns wl-screenrec`. To strip the capability that lets `gsr-kms-server` read the screen past Hyprland's permission checks, run once from the repo:
-
-```shell
-sudo install -Dm644 configs/pacman/ummitos-gsr-nocap.hook /etc/pacman.d/hooks/ummitos-gsr-nocap.hook
-sudo setcap -r /usr/bin/gsr-kms-server
-```
+Screen recording needs the `gpu-screen-recorder` package, which replaces `wl-screenrec`. You can remove the old one with `paru -Rns wl-screenrec`.
 
 ## Clone the repository
 

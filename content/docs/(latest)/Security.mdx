@@ -27,7 +27,7 @@ The login screen (`greetd`) keeps its cache in `/var/cache/ummitos-greeter`, own
 
 ## Screen capture permission
 
-`gpu-screen-recorder` ships a helper, `gsr-kms-server`, with a capability that reads the screen past Hyprland's permission checks. The installer adds the pacman hook `/etc/pacman.d/hooks/ummitos-gsr-nocap.hook`, which removes that capability after every install or upgrade of the package. Recording goes through the desktop portal, which asks first.
+`gpu-screen-recorder` ships a helper, `gsr-kms-server`, with a capability that reads the screen past Hyprland's permission checks. The installer adds the pacman hook `/etc/pacman.d/hooks/ummitos-gsr-nocap.hook`, which removes that capability after every install or upgrade of the package. Before v1.14.1, `install-menu.sh` did not add the hook, so an older install needs [two commands](/docs/Updating#moving-an-existing-install-to-a-new-release). Recording goes through the desktop portal, which asks first.
 
 ## Lock screen
 
