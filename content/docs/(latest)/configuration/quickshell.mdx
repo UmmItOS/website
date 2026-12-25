@@ -31,7 +31,7 @@ As of **v1.0.0-rc1**, UmmItOS ships a custom [Quickshell](https://quickshell.org
 | Bar | Always at the top of the screen |
 | App launcher | `Super + Return` |
 | Dashboard | Click the clock on the bar |
-| Session menu | `Super + X`. Lock, Suspend, Hibernate, Log out, Soft reboot, Reboot and Shut down, each with a key. **Soft reboot** (`F`) restarts userspace only and keeps the running kernel. |
+| Session menu | `Super + X`. Lock, Suspend, Hibernate, Log out, Soft reboot, Reboot and Shut down, each with a key. **Soft reboot** (`F`) restarts userspace only and keeps the running kernel. If an action is refused, a notice says why, for example while [an upgrade is installing](/docs/Updating#while-an-upgrade-installs). |
 | Volume and brightness OSD | The volume or brightness keys |
 | Wi-Fi, Bluetooth, audio and accent colour flyouts | Click the icon on the bar |
 | Window switcher | `Alt + Tab` |
@@ -41,14 +41,14 @@ As of **v1.0.0-rc1**, UmmItOS ships a custom [Quickshell](https://quickshell.org
 | Settings | Click the gear beside the power button on the bar |
 | Charging ripple | Plug in the charger |
 
-Settings has pages for Wi-Fi, Bar, Screenshots, Record, Privacy, Anti-forensics, Packages, Update, Cache (newer than v1.14.0), Language, Misc, Countdown, Agent, and About. The Misc page also has **One window per workspace**, which is on by default (see [Meetings and windows](/docs/configuration/meetings)). The Update page checks for updates and pulls the repo (see [Staying Updated](/docs/Updating)), and the Language page picks English, 廣東話, or 台灣華語.
+Settings has pages for Wi-Fi, Bar, Screenshots, Record, Privacy, Anti-forensics, Packages, Update, Cache, Language, Misc, Countdown, Agent, and About. The Misc page also has **One window per workspace**, which is on by default (see [Meetings and windows](/docs/configuration/meetings)). The Update page checks for updates and pulls the repo (see [Staying Updated](/docs/Updating)), and the Language page picks English, 廣東話, or 台灣華語.
 
 Some of the settings on these pages:
 
 - **Wi-Fi**: saved networks, and how many times each was joined since the shell began counting.
 - **Bar**: **Latest file change**, **Folder to watch** (see [Security](/docs/Security#activity-log-file-changes)), and **Show the microphone level** (see [Privacy](/docs/Privacy#microphone-level)).
-- **Cache** (newer than v1.14.0): finds package, build and download caches, and empties the ones you tick (see [Cleaning caches](/docs/Updating#cleaning-caches)).
-- **Misc**: **Activate Linux** and **Warn about heavy processes** (both on by default), and **Show FPS** (off by default). **Power saving** stops animations, the frame counter, the audio spectrum and blur below a chosen battery level (20%, 30% or 40% and not charging, 40% by default), and brings them back 5 points higher or when you plug in. **Power saving when hot** does the same at a chosen CPU or graphics temperature (50°, 60°, 70° or 85°, 70° by default, or Off), and brings them back 10 degrees lower. It also has the [DeepSeek balance card](/docs/configuration/wallpaper#deepseek-balance-card) and the [Antigravity usage card](/docs/configuration/wallpaper#antigravity-usage-card), both off by default. **Mask mode** (off by default) shows `••••••` in place of your Wi-Fi name, user name and computer name in the bar, notices, lock screen, SAO menu and Settings, for a screenshot or a screen share. `qs -c ummitos ipc call settings masked true` (or `false`) switches it from a terminal. Newer than v1.14.0, it also hides the weather place, but not in the field where you type it. Bluetooth names, IP addresses, the terminal prompt and window titles are not masked yet.
+- **Cache**: finds package, build and download caches, and empties the ones you tick (see [Cleaning caches](/docs/Updating#cleaning-caches)).
+- **Misc**: **Activate Linux** and **Warn about heavy processes** (both on by default), and **Show FPS** (off by default). **Power saving** stops animations, the frame counter, the audio spectrum and blur below a chosen battery level (20%, 30% or 40% and not charging, 40% by default), and brings them back 5 points higher or when you plug in. **Power saving when hot** does the same at a chosen CPU or graphics temperature (50°, 60°, 70° or 85°, 70° by default, or Off), and brings them back 10 degrees lower. It also has the [DeepSeek balance card](/docs/configuration/wallpaper#deepseek-balance-card) and the [Antigravity usage card](/docs/configuration/wallpaper#antigravity-usage-card), both off by default. **Mask mode** (off by default) shows `••••••` in place of your Wi-Fi name, user name, computer name and weather place in the bar, notices, lock screen, SAO menu, Settings and weather card, for a screenshot or a screen share. `qs -c ummitos ipc call settings masked true` (or `false`) switches it from a terminal. The field where you type the weather place still shows it. Bluetooth names, IP addresses, the terminal prompt and window titles are not masked yet.
 - **About**: links to UmmItOS on GitHub and to report a problem.
 
 The shell also shows a short notice when you copy something.
