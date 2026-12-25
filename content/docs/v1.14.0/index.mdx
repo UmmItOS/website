@@ -1,0 +1,35 @@
+---
+title: Getting Started
+description: "The official UmmItOS documentation: install, configure and update an Arch Linux and Hyprland desktop with a custom Quickshell shell."
+---
+
+UmmItOS is an Arch Linux distribution built around the Hyprland window manager. These docs cover how to install it, configure it, and what it ships.
+
+## What you'll find here
+
+import { Cards, Card } from 'fumadocs-ui/components/card';
+import { Download, Keyboard, LayoutDashboard, Package, RefreshCw, VenetianMask } from 'lucide-react';
+import { createElement } from 'react';
+
+<Cards>
+  <Card icon={createElement(Download)} href="/docs/v1.14.0/Installation" title="Installation">
+    Try the live ISO, install from the official Arch ISO, or run the installer on an Arch system you already have
+  </Card>
+  <Card icon={createElement(Keyboard)} href="/docs/v1.14.0/configuration/keybindings" title="Keybindings">
+    Every shortcut, and how to change it
+  </Card>
+  <Card icon={createElement(LayoutDashboard)} href="/docs/v1.14.0/configuration" title="Configuration">
+    The desktop shell, wallpaper, displays, lock screen, screenshots and recording
+  </Card>
+  <Card icon={createElement(RefreshCw)} href="/docs/v1.14.0/Updating" title="Staying Updated">
+    Upgrade the system and UmmItOS, and check your install
+  </Card>
+  <Card icon={createElement(Package)} href="/docs/v1.14.0/Packages" title="Packages">
+    The packages the installer adds
+  </Card>
+  <Card icon={createElement(VenetianMask)} href="/docs/v1.14.0/Privacy" title="Privacy">
+    Clipboard history, the Anti-forensics wipe and the lock screen camera
+  </Card>
+</Cards>
+
+<Callout type="info">These docs are still in progress. Contributions and feedback are welcome.</Callout>

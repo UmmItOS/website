@@ -1,0 +1,58 @@
+---
+title: Development
+description: "Run, inspect and check the UmmItOS desktop shell from a clone: IPC calls, the shell log, shellcheck and how to restart the shell."
+---
+
+The desktop shell lives in `configs/quickshell/` in the [UmmItOS repository](https://github.com/UmmItOS/UmmItOS). It is a QML application for [Quickshell](https://quickshell.org/), and its instance name is `ummitos`.
+
+## Talk to the running shell
+
+```shell
+qs -c ummitos ipc show              # list every IPC target and function
+qs -c ummitos ipc call <target> <fn>
+qs log -c ummitos                   # the running shell's log: reloads, warnings, errors
+```
+
+Every shell keybinding is an IPC call, so `ipc call` works for anything the shortcuts open. For example, `qs -c ummitos ipc call cheatsheet toggle` opens the cheat sheet.
+
+<Callout type="warn">Never start a second `qs -c ummitos` while one is running, not even as a quick syntax check. When it exits, it takes the running instance down with it. To restart the shell, run `~/script/misc/restart-shell.sh` (see [Staying Updated](/docs/v1.14.0/Updating#1-quickshell-the-desktop-shell)).</Callout>
+
+## Check the scripts
+
+```shell
+shellcheck install-menu.sh post-install.sh setup.sh install/*.sh lib/*.sh script/**/*.sh
+```
+
+There is no CI except the review bot. The `check-*` scripts in `.claude/skills/verify-ummitos/scripts/` test parts on their own. A change is checked by running `shellcheck` and the shell, then reading the shell's log.
+
+## Test an install in a VM
+
+`vm.sh` boots the official Arch ISO in QEMU, so an install can be tested without touching real hardware. Its log follows the VM's serial console.
+
+```shell
+V=.claude/skills/verify-ummitos/scripts
+$V/vm.sh start        # boot the Arch ISO, log in, point it at mirrors, serve the repo files
+$V/vm.sh install      # the standard install in the VM
+$V/vm.sh install luks # the full encryption install, with the passphrase ummitos
+$V/vm.sh live         # boot the live ISO in the VM
+$V/vm.sh log          # follow the VM serial console
+$V/vm.sh down
+```
+
+## Skills for contributors
+
+The repository has three skills for Claude Code:
+
+- `/sync-config` copies the files of `configs/quickshell` that differ into `~/.config/quickshell/ummitos` after a backup, restarts the shell and reads its log.
+- `/archinstall-test` tests the archinstall install path (standard and full encryption) in the VM, and checks that NvChad is wired in.
+- `/iso-test` builds the live ISO from the current commit and tests the image, the BIOS and UEFI boot and a live session.
+
+## Language servers for Claude Code
+
+Run `.claude/lsp/setup.sh` from a clone, with Claude Code installed. It installs the QML and Bash language servers the Claude Code LSP tool needs, then run `/reload-plugins` in Claude Code.
+
+## Contributing
+
+Every change goes on a branch and lands through a pull request. Nothing is committed or pushed to `master` directly.
+
+`CLAUDE.md` in the repository explains how the installer and the shell fit together. `DOCS/CHECKLIST.md` lists what every change must pass, and `DOCS/CONTRIBUTING.md` has the contributing guidelines.
