@@ -11,7 +11,17 @@ There are three ways in. Try the live ISO without installing anything, install f
 
 ## Try it first (live ISO)
 
-The repository builds a live ISO (`iso/build.sh`, with Docker and the submodules checked out) that boots straight into the desktop. Nothing is installed and changes are lost at shutdown. You are logged in as `ummitos` without a password prompt. The password is also `ummitos`, which is what the lock screen asks for, so the lock screen can unlock. The wallpaper is one drawn UmmItOS picture, not the owner's folder. The ISO leaves out Apple's SF Pro font, so its text looks different from an installed system.
+[Download the v1.14.1 live ISO](https://drive.proton.me/urls/HBFCWMPZC0#1QTqE4pY6GN4) from Proton Drive (2.7 GB). The link asks for a password, which is `ummitos-v1.14.1`.
+
+To check the download, run this in the folder you saved it to. It prints `OK` when the file is complete:
+
+```shell
+echo "d1af78b9a08c4cc99507150b31072fdbd9ba496fc35201cd573bec00d0867f36  ummitos-live-2026.12.24-x86_64-66a9e7b.iso" | sha256sum -c
+```
+
+To build the ISO yourself, run `iso/build.sh` from the repository. It needs Docker and the submodules checked out.
+
+The ISO boots straight into the desktop. Nothing is installed and changes are lost at shutdown. You are logged in as `ummitos` without a password prompt. The password is also `ummitos`, which is what the lock screen asks for, so the lock screen can unlock. The wallpaper is one drawn UmmItOS picture, not the owner's folder. The ISO leaves out Apple's SF Pro font, so its text looks different from an installed system.
 
 The live ISO carries no installer, on purpose. To install, boot the official Arch ISO and use the next section.
 
