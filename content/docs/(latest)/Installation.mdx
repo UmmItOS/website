@@ -21,7 +21,7 @@ echo "d1af78b9a08c4cc99507150b31072fdbd9ba496fc35201cd573bec00d0867f36  ummitos-
 
 To build the ISO yourself, run `iso/build.sh` from the repository. It needs Docker and the submodules checked out.
 
-The ISO boots straight into the desktop. Nothing is installed and changes are lost at shutdown. You are logged in as `ummitos` without a password prompt. The password is also `ummitos`, which is what the lock screen asks for, so the lock screen can unlock. The wallpaper is one drawn UmmItOS picture, not the owner's folder. The ISO leaves out Apple's SF Pro font, so its text looks different from an installed system.
+The ISO boots straight into the desktop. Nothing is installed and changes are lost at shutdown. You are logged in as `ummitos` without a password prompt. The password is also `ummitos`, which is what the lock screen asks for, so the lock screen can unlock. The ISO carries the four UmmItOS pictures as wallpapers. The ISO leaves out Apple's SF Pro font, so its text looks different from an installed system.
 
 The live ISO carries no installer, on purpose. To install, boot the official Arch ISO and use the next section.
 
@@ -37,11 +37,11 @@ This opens guided archinstall with the UmmItOS config: GRUB as the bootloader, N
 
 For full disk encryption including `/boot`, run `install/archinstall/install.sh` from a clone instead and choose **2) Full encryption**. It is UEFI only. It shows step counts and progress, and wipes the disk you pick, after you retype its name to confirm. GRUB asks for the passphrase at boot, and the initramfs asks again.
 
-Either way, at the first boot `ummitos-first-boot` clones the newest release into `~/UmmItOS`, runs `install-menu.sh` unattended, then reboots. Its progress streams to tty1, and the Wi-Fi network from the install session is carried over. If it fails, a notice above the login prompt points to the log at `/var/log/ummitos-first-boot.log`, and `sudo systemctl start ummitos-first-boot` tries again.
+Either way, at the first boot `ummitos-first-boot` clones UmmItOS into `~/UmmItOS`, runs `install-menu.sh` unattended, then reboots. The `--config-url` command installs the newest release. `install.sh` installs the newest commit on `master`, which can be ahead of the release. The progress of the first boot streams to tty1, and the Wi-Fi network from the install session is carried over. If it fails, a notice above the login prompt points to the log at `/var/log/ummitos-first-boot.log`, and `sudo systemctl start ummitos-first-boot` tries again.
 
 ## Install
 
-On an existing Arch install, clone the repository with its submodules (the submodules include the default wallpapers), then run the installer:
+On an existing Arch install, clone the repository with its submodules, then run the installer:
 
 ```shell
 git clone --recursive https://github.com/UmmItOS/UmmItOS.git

@@ -14,7 +14,7 @@ Text that comes from outside (Wi-Fi names, Bluetooth names, page titles, track n
 ## Notifications
 
 - Notification bodies keep only bold, italic, underline, line breaks, and real links; anything else is stripped.
-- A link that could hide which site it opens, such as `https:///bank.example@evil.example/`, is shown as plain text (since v1.9.0).
+- A link that could hide which site it opens, such as `https:///bank.example@example.com/`, is shown as plain text (since v1.9.0).
 - Bodies are cut at 4000 characters, and at most 6 toasts show at once.
 
 ## Screen sharing
@@ -32,7 +32,7 @@ The login screen (`greetd`) keeps its cache in `/var/cache/ummitos-greeter`, own
 ## Lock screen
 
 - A correct password typed just before a lock (during the 500 ms unlock animation, or in the lock preview) can no longer open the next lock, and a lock request during a preview capture is no longer dropped.
-- Idle and sleep lock through `lock.sh`, which starts the shell if it is not running, so the desktop is not left open when the shell is down.
+- Idle and sleep lock through `lock.sh`, which starts the shell if it is not running, so the desktop is not left open when the shell is down. If you turn off **Lock automatically**, idle and sleep do not lock at all (see [Lock screen](/docs/configuration/lock-screen#automatic-locking)).
 - On the second wrong password the lock records a webcam clip (see [Privacy](/docs/Privacy#webcam)) and plays a siren. It unmutes and keeps the volume at 60% or more while it plays.
 
 ## Updater (AUR)

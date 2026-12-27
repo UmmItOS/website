@@ -50,10 +50,6 @@ These skills for Claude Code are in the repository:
 - `/iso-test` builds the live ISO from the current commit and tests the image, the BIOS and UEFI boot and a live session.
 - `/full-test` runs `/iso-test`, `/archinstall-test --all`, `/maintain-iso-test` and `/maintain-archinstall` in that order. The two install tests alone take about two hours. A hook stops Claude Code from committing a change to `VERSION` until all four have passed.
 
-## Language servers for Claude Code
-
-Run `.claude/lsp/setup.sh` from a clone, with Claude Code installed. It installs the QML and Bash language servers the Claude Code LSP tool needs, then run `/reload-plugins` in Claude Code.
-
 ## Contributing
 
 Every change goes on a branch and lands through a pull request. Nothing is committed or pushed to `master` directly.

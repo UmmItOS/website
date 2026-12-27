@@ -3,7 +3,7 @@ title: Meetings and windows
 description: "Video calls and screen sharing on UmmItOS: which windows float, the hidden share banner, Brave's picture-in-picture, and one window per workspace."
 ---
 
-UmmItOS keeps video calls and screen sharing working under Hyprland. A new install gets all of this. An existing install needs its Hyprland copy updated (see below).
+UmmItOS keeps video calls and screen sharing working under Hyprland. A new install gets all of this, and [an update](/docs/Updating) brings it to an existing one.
 
 ## What is set up for you
 
@@ -18,15 +18,14 @@ Some things no config file can set, such as Brave's picture-in-picture settings 
 
 **Settings → Misc → One window per workspace** gives every new window a workspace of its own, and closing a workspace takes you back to the previous one. It is on by default since v1.14.0. When it is off, a workspace keeps at most two tiled windows, and a third one moves to an empty workspace.
 
-It takes effect with the next window you open. On an existing install it does nothing until your Hyprland copy is updated. The switch in Settings shows a warning, and the health check (`Super + H`) says so, while your copy is older.
+It takes effect with the next window you open. If your `windowrules.lua` is too old for it, the switch does nothing and Settings says so.
 
-## Updating an existing install
+## If your window rules are old
 
-The installer copies the Hyprland config once, so changes in the repository do not reach `~/.config/hypr` by themselves. To update:
+The updater brings `~/.config/hypr` up to date and merges your edits (see [Staying Updated](/docs/Updating#what-happens-to-your-files)). If your edits to `windowrules.lua` do not fit the new version, it leaves the file alone. Then merge the two by hand:
 
 1. Back up `~/.config/hypr/hyprland/windowrules.lua`.
-2. Copy `configs/hypr/hyprland/windowrules.lua` from the repository over it, unless you have edited that file. If you have, follow the steps in the guide.
-3. Check that `~/.config/hypr/hyprland.lua` loads `hyprland.windowrules`.
-4. Run `hyprctl reload && hyprctl configerrors`.
+2. Run the `diff` command for that file from `~/.local/state/ummitos/kept`, and copy the new rules into your file.
+3. Run `hyprctl reload && hyprctl configerrors`.
 
 The new rules only move windows opened after the reload.

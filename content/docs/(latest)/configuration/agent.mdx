@@ -32,8 +32,8 @@ New installs add the two commands to `~/.zshrc`. Nothing else is needed.
 
 ## Existing installs
 
-1. Update the repository, then press `Super + H` and choose **Update ~/script**.
-2. Add these lines to `~/.zshrc`:
+1. [Update UmmItOS](/docs/Updating). The update adds the scripts, and the two commands to `~/.zshrc`.
+2. If the updater says it left `~/.zshrc` as it was, add these lines yourself:
 
    ```sh
    claude-ds() { ~/script/misc/claude-ds.sh "$@"; }
@@ -41,7 +41,6 @@ New installs add the two commands to `~/.zshrc`. Nothing else is needed.
    ```
 
 3. If a key is written in `~/.zshrc`, paste it into **Settings → Agent** and remove it from the file.
-4. If the Agent page does not appear after updating, restart the shell (see [Staying Updated](/docs/Updating)).
 
 ## Notes
 

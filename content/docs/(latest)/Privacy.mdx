@@ -1,13 +1,13 @@
 ---
 title: Privacy
-description: "UmmItOS privacy settings: clipboard history and auto-clear, the Anti-forensics wipe, the lock screen webcam clip and the microphone level."
+description: "UmmItOS privacy settings: automatic locking, clipboard history, the Anti-forensics wipe, the lock screen webcam clip and the microphone level."
 ---
 
 # Privacy
 
 <Callout type="info">These clipboard controls shipped in **v1.0.0**.</Callout>
 
-Two pages in Settings cover privacy. **Privacy** controls the clipboard history, and **Anti-forensics** wipes what the desktop has stored.
+Two pages in Settings cover privacy. **Privacy** controls [automatic locking](/docs/configuration/lock-screen#automatic-locking) and the clipboard history, and **Anti-forensics** wipes what the desktop has stored.
 
 <Video
   mp4="/ummitos-clipboard.mp4"
@@ -30,7 +30,7 @@ Clearing wipes the history and empties the live clipboard, so nothing stays past
 2. The two-step red button in the `Alt + V` clipboard window. The first click arms it and shows "Clear all?", the second confirms and closes the window.
 3. The automatic timer above.
 
-Each confirms with a shell notice ("Clipboard cleared") and a sound. Settings are stored in `~/.config/ummitos/privacy.conf`.
+Each confirms with a shell notice ("Clipboard cleared") and a sound. The clipboard settings are stored in `~/.config/ummitos/privacy.conf`.
 
 ## Anti-forensics
 
