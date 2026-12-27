@@ -4,6 +4,7 @@ import { docsSource } from './src/lib/source';
 import { AUTHOR, OG_COMMON, SITE_NAME, isFrozen, latestEquivalent, ogImageFor, searchTitle } from './src/lib/seo';
 import { getVersionChanges } from './src/lib/version-changes';
 import { markVersionChanges } from './src/lib/version-change-marks';
+import { PRODUCTION_GA_LOADER } from './src/lib/analytics';
 import { SEARCH_KEYS } from './src/lib/search-keys';
 import type { HeadTag, Plugin } from '@fumapress/core';
 
@@ -60,6 +61,7 @@ document.addEventListener('astro:after-swap', () => {
 });}`,
   },
   { tag: 'script', attrs: {}, children: SEARCH_KEYS },
+  { tag: 'script', attrs: {}, children: PRODUCTION_GA_LOADER },
 ];
 
 // Managed slugs carry the `docs` base; the seo helpers expect slugs without it.
