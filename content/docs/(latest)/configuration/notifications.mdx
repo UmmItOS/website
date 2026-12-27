@@ -7,7 +7,7 @@ description: "How UmmItOS shows notices and alerts, and the bar warning when one
 
 ## Notifications
 
-A history panel keeps notices grouped by app.
+A history panel keeps notices grouped by app. Open it with the notification button on the bar. The bell in the panel turns on Do not disturb: pop-ups and their sounds stop, and notices still go into the history.
 
 <Video
   mp4="/ummitos-notifications.mp4"
@@ -16,7 +16,8 @@ A history panel keeps notices grouped by app.
   caption="A window asking for attention on another workspace turns that workspace red, and Go there takes you to it. A shortcut whose program is missing says which one, and Open Packages shows what's missing in Settings."
 />
 
-- If a window on a workspace you can't see asks for attention, you get a notice with a **Go there** button. This covers every link that opens your browser on another workspace.
+- If a window on a workspace you can't see asks for attention, you get a notice with a **Go there** button. This covers links that open your browser on another workspace.
+- On a laptop, you get a warning at 20% battery and again at 10%, and a notice when the battery is full.
 - If a shortcut's program is missing, a notice names it and offers **Open Packages**.
 
 ## Heavy process warning
@@ -28,6 +29,6 @@ A history panel keeps notices grouped by app.
   caption="After 12 seconds of heavy CPU or GPU, the bar names the process beside the latest file change, and clears it once the load drops."
 />
 
-When one process uses more than half the CPU, or 80% of the GPU, for about 12 seconds, the bar shows its name and load beside the file-change label, for example "⚠ ffmpeg CPU 75%". The warning never stops the process. GPU use is shown only for your own processes.
+When one process uses more than half the CPU, or 80% of an AMD GPU, for about 12 seconds, the bar shows its name and load beside the file-change label, for example "⚠ ffmpeg CPU 75%". The warning never stops the process. GPU use is read on AMD graphics only, and only for your own processes.
 
 To turn the warning off, open Settings, go to the **Misc** page, and switch off **Warn about heavy processes**.

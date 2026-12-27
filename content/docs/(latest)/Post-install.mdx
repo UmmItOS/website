@@ -14,7 +14,7 @@ The `--help` option shows what it can do:
 ```
 
 ```text
-Usage: ./post-install.sh [command]
+Usage: post-install.sh [command]
 
 Tunes UmmItOS after the first login and shows what is set.
 
@@ -30,7 +30,12 @@ For the `--start-config` option you can see the following:
 ./post-install.sh --start-config
 ```
 
-Using the `--start-config` option will start the interactive post-installation configuration setup. Just follow the instructions and you will be good to go.
+It opens a checklist with four steps. Tick the ones you want and press Enter:
+
+- **Monitor mode** matches the monitor line in `hyprland.lua` to your screen.
+- **Screenshot folder** sets where screenshots are saved.
+- **Input method** sets up fcitx5 for Chinese input.
+- **Pentest tools** adds the BlackArch repository and installs its `blackarch-officials` set of about 190 tools. It is off by default.
 
 The **Input method** step installs the UmmItOS fcitx5 popup theme and profile, with a bigger popup font, into `~/.config/fcitx5` and `~/.local/share/fcitx5/themes/ummitos`. It needs `fcitx5-table-extra` (`paru -S fcitx5-table-extra`) and restarts fcitx5 if it is running.
 
@@ -39,7 +44,7 @@ import { Shot } from '@/components/shot';
 <Shot
   src="/docs-post-install.png"
   alt="The post-install.sh --start-config screen"
-  caption="post-install.sh --start-config: choose what to tune."
+  caption="post-install.sh --start-config: choose what to tune. The picture is from an older version and shows two of the four steps."
 />
 
 For the `--settings` option you can see the following:
@@ -48,4 +53,4 @@ For the `--settings` option you can see the following:
 ./post-install.sh --settings
 ```
 
-Using the `--settings` option will show the current detected settings without making changes. This will help you to know what is the current setting and what is the expected setting.
+It shows the monitor line and the screenshot folder from your config files, and changes nothing.
