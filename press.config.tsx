@@ -41,7 +41,7 @@ addEventListener('pageshow', done);}`,
     // 5. React draws the title a moment after the text. The browser scrolls by the difference, so Back missed the place, each time by more. At the foot of a page that is right, because the page was too short for the place. A second later it scrolls along again, for a phone that is turned.
     tag: 'script',
     attrs: {},
-    children: `{const version = ({ pathname }) => /^v[0-9]/.exec(pathname.split('/')[2])?.input;
+    children: `{const version = ({ pathname }) => /^(v[0-9]|gpu-passthrough$)/.exec(pathname.split('/')[2])?.input;
 const close = () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
 document.addEventListener('astro:before-preparation', close);
 document.addEventListener('astro:before-swap', ({ from, to }) => {

@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Every local image/video referenced by any page must be served: HTTP 200,
 # non-empty, and the right content type. Reads server-rendered HTML, so no
-# browser is needed. Pages come from the links in the /docs sidebar and in each frozen version's sidebar.
+# browser is needed. Pages come from the links in the /docs sidebar and in each frozen version's sidebar,
+# and from the sitemap for the GPU passthrough guide.
 # Usage: media-check.sh        (exit 1 if any asset is missing, empty or mistyped)
 # Output is also saved to .verify/evidence/<run-id>/media-check.txt.
 cd "$(git -C "$(dirname "$0")" rev-parse --show-toplevel)" || exit 2
@@ -16,6 +17,7 @@ versions=$(grep -oE '"v[0-9][^"]*"' content/docs/meta.json | tr -d '"')
 pages=$({
   echo /
   echo /docs
+  curl -s --max-time 10 "$base/sitemap.xml" | grep -oE '/docs/gpu-passthrough[^<]*'
   curl -s --max-time 10 "$base/docs" | grep -oE 'href="/docs[^"#?]*"' | sed -E 's/^href="//; s/"$//'
   for v in $versions; do
     echo "/docs/$v"

@@ -20,6 +20,7 @@ const codeTheme = {
 
 export default defineConfig({
   site: 'https://docs.ummit.dev',
+  redirects: { '/docs/gpu-passthrough': '/docs/gpu-passthrough/intro' },
   integrations: [
     press({
       components: './src/components/mdx.tsx',
