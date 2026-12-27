@@ -17,7 +17,7 @@ All three open [the same updater](#the-upgrade-tui), which updates your packages
 
 The **UmmItOS** step of the updater does this:
 
-1. It moves the clone to the newest release. It never installs `master` or a release candidate, and it never goes back to an older version.
+1. It moves the clone to the newest release, never to `master`, a release candidate or an older version. A clone that is already ahead of the newest release stays where it is, and the updater copies what it holds.
 2. It offers the packages that the release added.
 3. It replaces the shell and restarts it. If the new shell does not start, the old one comes back.
 4. It updates `~/script` and the config files.
@@ -58,11 +58,11 @@ Three Settings pages handle upkeep without typing commands:
   caption="The results screen tells you what changed and whether to reboot. Press S to turn Reboot now into a soft reboot."
 />
 
-Run it with `Super + Shift + Return`, the bar's update button, or `update.sh` directly (in `~/script/misc/`). The bar button wears a dot while updates are waiting. It updates pacman, AUR, oh-my-zsh, and flatpak packages, and UmmItOS itself, in a colour terminal interface:
+Run it with `Super + Shift + Return`, the bar's update button, or `update.sh` directly (in `~/script/misc/`). The bar button wears a dot while pacman or AUR updates are waiting. It updates pacman, AUR, oh-my-zsh, and flatpak packages, and UmmItOS itself, in a colour terminal interface:
 
 - An **Arch news box** at the top shows the five newest items from the [Arch Linux news feed](https://archlinux.org/feeds/news/). Each row is a clickable link, and the box caches the feed for 30 minutes.
 - **Pacman and AUR are separate steps.** Tick the steps to run, then press `y` on a row to give that step auto-yes. Pacman can still prompt you while the AUR step runs unattended. The oh-my-zsh and UmmItOS steps have no auto-yes.
-- **AUR packages are chosen first.** Press `p` to open the package list. Each package has its own auto-yes, and `r` shows what changed in a package. Long lists scroll. The AUR step carries a supply-chain warning, and Enter does not run AUR upgrades until you have opened that list with `p`.
+- **AUR packages are chosen first.** Press `p` to open the package list. Each package has its own auto-yes, and `r` shows what changed in a package. Long lists scroll. The AUR step carries a supply-chain warning, and Enter does not run AUR upgrades until you have opened that list with `p` and kept your choices with Enter.
 - When it finishes, a **Status box** reports this run and the one before it, how many packages were upgraded, added, and removed, what is still waiting, how many edited configs were not updated, and whether a reboot is due for a new kernel.
 
 When it finishes, the results screen offers **Reboot now**, **Run again**, **Change the selection**, **Open a shell**, and **Exit**. On **Reboot now**, press `s` to switch to a soft reboot (`systemctl soft-reboot`). The row then shows "soft reboot". A soft reboot restarts userspace only and keeps the running kernel. After a kernel update it does a full reboot instead, and says so.
@@ -81,7 +81,7 @@ If the upgrade stops part way, run the updater again before you restart.
 
 ### Arch news notices
 
-The shell also checks for Arch news a while after login and every few hours. A new item from the past week is sent once as a critical notice.
+The shell also checks for Arch news a while after login and every few hours. An item from the past week is sent once as a critical notice if its title mentions security, malware, a compromise, a rootkit or manual intervention.
 
 ## Cleaning caches
 
@@ -109,7 +109,7 @@ Press `Super + H` to run a health check (`doctor.sh`). It reports whether:
 
 - the repo and its submodules are present,
 - the shell matches the repo and loaded cleanly,
-- `~/script` and `shortcuts.lua` match the repo,
+- `~/script` matches the repo, and `shortcuts.lua` has every shell shortcut,
 - packages, the input method, dotfiles, autostart, and services are in order,
 - a Docker container whose health check runs more often than every 30 seconds, which starts a process all day. The warning names the container and suggests 30 seconds or more in the compose file, or stopping it.
 
@@ -197,7 +197,9 @@ The script stops the running shell, waits until it is gone, then starts one and 
 
 <Callout type="warn">Never start a second `qs -c ummitos` while one is running. It takes the first one down.</Callout>
 
-The updater works the same for a linked shell, with one difference: if the new shell does not start, it prints the command that goes back to the old one. To follow a branch instead of the releases, pull it yourself:
+The updater works the same for a linked shell, with two differences. The files in `~/script` become links to the clone. If the new shell does not start, the updater prints the command that goes back to the old one.
+
+To follow `master` instead of the releases, use a clone made with the command above, and pull it yourself. The clone from a fresh install is on a release, not on a branch, so `git pull` does not work there.
 
 ```shell
 cd ~/UmmItOS && git pull --ff-only

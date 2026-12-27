@@ -20,7 +20,11 @@ As of **v1.0.0-rc1**, screenshots are handled by the [Quickshell](/docs/configur
 |------------|------|
 | `Print` | Full screen |
 | `Shift + Print` | Region |
-| `Super + Print` or `Super + Shift + W` | Active window |
+| `Super + Print` or `Super + Shift + W` | Window |
+
+For a region, drag over the part you want. Scroll to zoom in first. Click or press Enter without dragging to take the whole screen.
+
+For a window, the active one is picked first. Point at another to change it, then click or press Enter. Esc cancels both.
 
 `Print` takes the full screen at once, with no selection overlay. Notices stay on screen until the picture is taken, so they appear in it, and the notification panel stays open for the shot.
 
@@ -34,7 +38,7 @@ The default is the `HYPRSHOT_DIR` variable in `~/.config/hypr/hyprland/env.lua`,
 
 ## Gallery
 
-`Super + F` shows every picture in that folder, newest first. Type to search the text inside the pictures (read with tesseract). Enter or a click copies the picture to the clipboard again.
+`Super + F` shows every picture in that folder, newest first. Type to search the text inside the pictures (read with tesseract). Enter or a click copies the picture to the clipboard again. Subfolders show too. Enter opens one, and Backspace with an empty search goes back up.
 
 <Video
   mp4="/ummitos-gallery.mp4"
@@ -45,7 +49,7 @@ The default is the `HYPRSHOT_DIR` variable in `~/.config/hypr/hyprland/env.lua`,
 
 ## Screen recording
 
-Press `Super + Shift + R`, choose which sound to record (system, microphone, both or none), and a 3 second countdown starts. Press `Super + Shift + R` again to stop and save. Recording uses `gpu-screen-recorder` through the desktop portal.
+Press `Super + Shift + R`, choose which sound to record (system, microphone, both or none), and press **Start** or Enter. A 3 second countdown follows. Press `Super + Shift + R` again to stop and save. Recording uses `gpu-screen-recorder` through the desktop portal.
 
 <Video
   mp4="/ummitos-record.mp4"
@@ -54,7 +58,7 @@ Press `Super + Shift + R`, choose which sound to record (system, microphone, bot
   caption="Super + Shift + R picks the sound (system, mic, both or none), counts 3-2-1, runs a timer on the bar, and Super + Shift + R again stops it. The Record page in Settings sets quality, frame rate and codec."
 />
 
-- The first recording asks which screen to share. Tick **Remember** to skip the question next time.
+- The first recording asks which screen to share. **Remember this choice for future requests** is already ticked, so it does not ask again. Untick it to be asked every time.
 - The bar shows a timer once recording starts. If you cancel the picker, you get "Recording did not start".
 - Files are saved as MP4 in `~/Videos/Recordings` by default.
 - The **Record** page in Settings sets the folder, the quality (Small, Balanced or Sharp, which are the high, very high and ultra presets), the frame rate (30, 60, 120, or the screen's own rate, which is the default), the codec (Auto, H.264, HEVC, AV1; HEVC by default), and whether the cursor shows. It also lists your recordings.
