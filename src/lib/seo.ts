@@ -45,6 +45,14 @@ const SEARCH_TITLES: Record<string, string> = {
   'configuration/quickshell': 'UmmItOS desktop shell (Quickshell)',
   'configuration/keybindings': 'UmmItOS keybindings and cheat sheet',
   'configuration/keybindings/common-software': 'UmmItOS keyboard shortcuts',
+  'gpu-passthrough/intro': 'GPU passthrough guide for Linux hosts',
+  'gpu-passthrough/dual-gpu-passthru-desktop/InstallOS-win10': 'Set up a Windows 10 VM for GPU passthrough',
+  'gpu-passthrough/dual-gpu-passthru-desktop/InstallOS-win11': 'Set up a Windows 11 VM for GPU passthrough',
+  'gpu-passthrough/dual-gpu-passthru-desktop/InstallOS-GNU-Linux': 'Set up a GNU/Linux VM for GPU passthrough',
+  'gpu-passthrough/virt-manager/share-directory-gnulinux': 'Share a folder with a GNU/Linux guest',
+  'gpu-passthrough/virt-manager/share-directory-windows-guest': 'Share a folder with a Windows guest',
+  'gpu-passthrough/virt-manager/backup-qcow2-and-xml': 'Back up and restore a virt-manager VM',
+  'gpu-passthrough/virt-manager/usb-redirect': 'Redirect USB devices to a running VM',
 };
 
 const FROZEN = /^v\d+\.\d+\.\d+$/;
@@ -125,7 +133,7 @@ export function cardFor(page: Page): Card {
     blurb: shorten((page.data.description ?? '').trim(), 108),
     section: section === 'Docs' ? 'Docs' : `Docs · ${section}`,
     poster: posterOf(page),
-    version: docsVersion(),
+    version: top === 'gpu-passthrough' ? 'GPU passthrough' : docsVersion(),
   };
 }
 

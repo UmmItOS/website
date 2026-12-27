@@ -1,0 +1,11 @@
+{
+  "title": "GPU passthrough",
+  "description": "Separate guide",
+  "root": true,
+  "pages": [
+    "intro",
+    "dual-gpu-passthru-desktop",
+    "virt-manager",
+    "error"
+  ]
+}
