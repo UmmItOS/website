@@ -2,6 +2,7 @@
 import '@/app.css';
 import SiteFooter from '@/components/SiteFooter.astro';
 import { HomeSearch } from '@/components/home-search';
+import { PRODUCTION_GA_LOADER } from '@/lib/analytics';
 import { SEARCH_KEYS } from '@/lib/search-keys';
 import { OG_COMMON, SITE_URL } from '@/lib/seo';
 
@@ -66,6 +67,7 @@ const ogImageUrl = ogImage ? new URL(ogImage, siteUrl).href : undefined;
     />
     <slot name="head" />
     <script is:inline set:html={SEARCH_KEYS} />
+    <script is:inline set:html={PRODUCTION_GA_LOADER} />
   </head>
   <body class="flex flex-col min-h-screen [--fd-layout-width:1400px]">
     <header class="sticky top-0 z-40 bg-fd-background/80 backdrop-blur-lg">
