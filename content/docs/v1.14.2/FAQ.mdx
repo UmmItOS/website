@@ -1,0 +1,52 @@
+---
+title: UmmItOS FAQ
+description: "Common questions about UmmItOS: how much RAM and disk space it uses, NVIDIA support, trying it without installing, updates and languages."
+---
+
+## How much RAM does it use?
+
+About 2 GB after you log in, with no other apps open. Your browser and other apps come on top of that.
+
+## How much disk space does it need?
+
+About 4.5 GB for the UmmItOS packages and everything they depend on. The Linux kernel, firmware and your own files come on top of that.
+
+## Can I try it without installing?
+
+Yes. The [live ISO](/docs/v1.14.2/Installation#try-it-first-live-iso) boots straight into the desktop and leaves your disk alone. Changes are lost at shutdown.
+
+## Does it work with NVIDIA?
+
+NVIDIA is not supported. The installer sets up drivers for AMD and Intel graphics only. [Issue #2](https://github.com/UmmItOS/UmmItOS/issues/2) tracks this.
+
+## Can I install it on the Arch system I already have?
+
+Yes, [run the installer](/docs/v1.14.2/Installation#install) on it. It asks before it replaces a config you already have, and keeps no copy of the old one, so back up `~/.config` first. Arch-based distributions such as EndeavourOS work too.
+
+## How do I update it?
+
+Press `Super + Shift + Return`. This updates your packages and UmmItOS together. See [Staying Updated](/docs/v1.14.2/Updating).
+
+## Which languages does it have?
+
+The desktop shell is in English, 廣東話 (written Cantonese) and 台灣華語 (Taiwanese Mandarin). Change it on the **Language** page in Settings. To type Chinese, run the **Input method** step in [Post-install](/docs/v1.14.2/Post-install).
+
+## Where can I see all the shortcuts?
+
+Press `Super + /` for the cheat sheet, or read [Keybindings](/docs/v1.14.2/configuration/keybindings).
+
+## How do I stop the screen from locking by itself?
+
+Open Settings, go to the **Privacy** page, and switch off **Lock automatically**. Read [what else that changes](/docs/v1.14.2/configuration/lock-screen#automatic-locking) first.
+
+## Is it stable?
+
+Not yet. UmmItOS is a rolling release and still in beta, so some bugs are normal. [The updater](/docs/v1.14.2/Updating) is in beta too, and we are working to make it reliable.
+
+## Something is broken. What do I do?
+
+Press `Super + H` to run the [health check](/docs/v1.14.2/Updating#health-check). If it does not help, [report the problem on GitHub](https://github.com/UmmItOS/UmmItOS/issues).
+
+## Is it free?
+
+Yes. UmmItOS is free and open source, under the [AGPL-3.0 licence](https://github.com/UmmItOS/UmmItOS/blob/master/LICENSE).
