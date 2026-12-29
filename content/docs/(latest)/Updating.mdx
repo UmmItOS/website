@@ -3,7 +3,7 @@ title: Staying Updated
 description: "Update Arch packages and UmmItOS together from Settings, the bar or Super+Shift+Return, keep your config edits, clean caches and check your install."
 ---
 
-<Callout type="warn">On v1.14.1 or older, [run one command first](#to-v1142). The older updater cannot put a new release on your desktop.</Callout>
+<Callout type="warn">On v1.14.1 or older, [run one command first](#to-v1143). The older updater cannot put a new release on your desktop.</Callout>
 
 <Callout type="info">The updater is still in beta. The goal is an updater you can rely on, and each release tries to make updating easier. If an update goes wrong, please [report it](https://github.com/UmmItOS/UmmItOS/issues).</Callout>
 
@@ -24,7 +24,9 @@ The **UmmItOS** step of the updater does this:
 3. It replaces the shell and restarts it. If the new shell does not start, the old one comes back.
 4. It updates `~/script` and the config files.
 
-If the screen is locked, the update waits until you unlock it. If an update is cut off, for example by a power cut, run the updater again and it finishes the job.
+If the screen is locked, the update waits until you unlock it. If an update is cut off, for example by a power cut, run the updater again and it finishes the job. If the updater cannot download the old config versions it compares your files with, it stops before it changes your shell, scripts or config files.
+
+If an update stops with `flock: failed to execute`, an earlier download of the clone was cut off. If `~/UmmItOS` holds only a `.git` folder, delete `~/UmmItOS` and run the updater again.
 
 ### What happens to your files
 
@@ -126,12 +128,12 @@ It makes two repairs:
 
 ## Moving an existing install to a new release
 
-### To v1.14.2
+### To v1.14.3
 
 On v1.14.1 or older, run this once. If your clone is not in `~/UmmItOS`, change the path at the end.
 
 ```shell
-bash <(curl -fsSL https://raw.githubusercontent.com/UmmItOS/UmmItOS/v1.14.2/script/misc/release.sh) update ~/UmmItOS
+bash <(curl -fsSL https://raw.githubusercontent.com/UmmItOS/UmmItOS/v1.14.3/script/misc/release.sh) update ~/UmmItOS
 ```
 
 It brings the shell, the scripts and the config files up to date from any older version, so the manual steps that earlier releases needed for them are gone. On this first run the updater has no record of what was installed, so a config file you deleted comes back.
