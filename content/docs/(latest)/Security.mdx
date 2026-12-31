@@ -39,6 +39,14 @@ The login screen (`greetd`) keeps its cache in `/var/cache/ummitos-greeter`, own
 
 - AUR packages are built from source by their maintainers, so they carry a supply-chain risk. The updater asks you to open the package list with `p` before Enter runs AUR upgrades, and it shows a warning there.
 
+## UmmItOS package repository
+
+Since v1.14.4, the **SF Pro font** step of the installer adds the [`[ummitos]` repository](https://github.com/UmmItOS/pacman-repo) to `/etc/pacman.conf`. Its only package is `apple-fonts`, which downloads SF Pro from Apple and checks its SHA-256.
+
+The packages are not signed yet, so pacman cannot check who built them. You trust whoever can publish to that repository. An update of UmmItOS does not add the repository to an existing install.
+
+To install without it, leave **SF Pro font** unticked in `install-menu.sh`. The desktop then uses another font. An unattended install, such as the one from the official Arch ISO, always runs the step.
+
 ## Agent keys
 
 The keys for Claude Code on another provider are readable by your user only, and a saved key is never shown again. The scripts read the setup file as data and never run it. A real `ANTHROPIC_API_KEY` in your shell is not passed to the other service. See [Agent](/docs/configuration/agent).

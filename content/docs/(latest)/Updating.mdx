@@ -3,7 +3,7 @@ title: Staying Updated
 description: "Update Arch packages and UmmItOS together from Settings, the bar or Super+Shift+Return, keep your config edits, clean caches and check your install."
 ---
 
-<Callout type="warn">On v1.14.1 or older, [run one command first](#to-v1143). The older updater cannot put a new release on your desktop.</Callout>
+<Callout type="warn">On v1.14.1 or older, [run one command first](#to-v1144). The older updater cannot put a new release on your desktop.</Callout>
 
 <Callout type="info">The updater is still in beta. The goal is an updater you can rely on, and each release tries to make updating easier. If an update goes wrong, please [report it](https://github.com/UmmItOS/UmmItOS/issues).</Callout>
 
@@ -26,7 +26,7 @@ The **UmmItOS** step of the updater does this:
 
 If the screen is locked, the update waits until you unlock it. If an update is cut off, for example by a power cut, run the updater again and it finishes the job. If the updater cannot download the old config versions it compares your files with, it stops before it changes your shell, scripts or config files.
 
-If an update stops with `flock: failed to execute`, an earlier download of the clone was cut off. If `~/UmmItOS` holds only a `.git` folder, delete `~/UmmItOS` and run the updater again.
+If an update stops with `flock: failed to execute`, an updater older than v1.14.4 left a clone that was only partly downloaded. [Run one command](#to-v1144) to finish it.
 
 ### What happens to your files
 
@@ -128,12 +128,12 @@ It makes two repairs:
 
 ## Moving an existing install to a new release
 
-### To v1.14.3
+### To v1.14.4
 
-On v1.14.1 or older, run this once. If your clone is not in `~/UmmItOS`, change the path at the end.
+On v1.14.1 or older, or if an update stops with `flock: failed to execute`, run this once. If your clone is not in `~/UmmItOS`, change the path at the end.
 
 ```shell
-bash <(curl -fsSL https://raw.githubusercontent.com/UmmItOS/UmmItOS/v1.14.3/script/misc/release.sh) update ~/UmmItOS
+bash <(curl -fsSL https://raw.githubusercontent.com/UmmItOS/UmmItOS/v1.14.4/script/misc/release.sh) update ~/UmmItOS
 ```
 
 It brings the shell, the scripts and the config files up to date from any older version, so the manual steps that earlier releases needed for them are gone. On this first run the updater has no record of what was installed, so a config file you deleted comes back.
@@ -147,10 +147,10 @@ A few things from older versions are not part of the update. Run the ones that a
    sudo setcap -r /usr/bin/gsr-kms-server
    ```
 
-2. If you have the AUR package `otf-apple-sf-pro`, switch to the SF Pro font from Apple. Run both commands, or the font is installed twice. The script needs the `7zip` package:
+2. If you have the AUR package `otf-apple-sf-pro`, switch to `apple-fonts`. Run the installer with only **SF Pro font** ticked, which also adds the [UmmItOS repository](/docs/Security#ummitos-package-repository) and updates the whole system. Then remove the old package, or the font is installed twice:
 
    ```shell
-   ./install/sf-pro.sh
+   ./install-menu.sh
    sudo pacman -Rns otf-apple-sf-pro
    ```
 
