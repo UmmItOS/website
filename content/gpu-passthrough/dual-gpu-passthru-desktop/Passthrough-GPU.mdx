@@ -133,6 +133,10 @@ MODULES=(vfio_pci vfio vfio_iommu_type1)
 
 With the configuration updated, rebuild the initial RAM disk and reboot your system:
 
+<Callout type="warn" title="Before you reboot">
+Open [The Host Has No Picture](/gpu-passthrough/error/host-no-picture) on your phone or another computer. It shows how to get your host back if the wrong GPU was bound.
+</Callout>
+
 ```bash title="Regenerate initramfs"
 sudo mkinitcpio -P # Regenerate all image
 sudo mkinitcpio -p linux # Regenerate image only linux

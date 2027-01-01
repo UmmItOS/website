@@ -1,7 +1,8 @@
 {
   "title": "Error",
-  "description": "In this section, we will all about NAT.",
+  "description": "Fixes for common problems of the host and the virtual machine.",
   "pages": [
+    "host-no-picture",
     "intel-ax211-bluetooth-error-code",
     "nat-local-network-share-issue"
   ]

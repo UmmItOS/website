@@ -1,6 +1,6 @@
 {
-  "title": "Virt-manger Usage",
-  "description": "In this section, we will all about virt-manger and how to use it.",
+  "title": "Virt-manager Usage",
+  "description": "In this section, we will talk all about virt-manager and how to use it.",
   "pages": [
     "share-directory-gnulinux",
     "share-directory-windows-guest",

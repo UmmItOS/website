@@ -3,7 +3,7 @@ title: "Intel AX211 Bluetooth Error Code 10"
 description: "Fix Bluetooth error code 10 of an Intel AX211 in a Windows virtual machine by editing the XML configuration."
 ---
 
-This section will guide you through the steps to resolve the Bluetooth error code 10 when using an Intel AX211 Bluetooth device in a Windows virtual machine. The error code 10 is a issue when using bluetooth devices in a virtual machine. This guide will help you to resolve this issue.
+This section will guide you through the steps to resolve the Bluetooth error code 10 when using an Intel AX211 Bluetooth device in a Windows virtual machine. The error code 10 is an issue when using Bluetooth devices in a virtual machine. This guide will help you to resolve this issue.
 
 ![error-code](./images/intel-ax211-bluetooth-error-code/error-code.png)
 
@@ -13,11 +13,11 @@ I quote [Redditor](https://www.reddit.com/r/VFIO/comments/wbsqy1/how_to_fix_onbo
 
 The issue stems from a change in libvirt. Libvirt is responsible for parsing all your VM's XML and turning it into a QEMU command. Somewhere between the time libvirt version 6.6 and version 6.9 were released, QEMU slightly changed the way USB devices are handled, and obviously libvirt followed suit. As a result, some USB passthrough configurations, such as the MacOS one in the thread, as well as the onboard bluetooth for windows suffered errors.
 
-Let's fix the Bluetooth error code 10 issue in Virt-Manager, shutdown your system first. we'll need to modify the XML configuration of your virtual machine.
+Let's fix the Bluetooth error code 10 issue in Virt-Manager, shut down your system first. We'll need to modify the XML configuration of your virtual machine.
 
-## XML Modfity Method
+## XML Modify Method
 
-There's two methods to modify the XML configuration of your virtual machine. You can use the command line method or the GUI method. I will recommend the GUI method of this case since you might be need to verify the XML syntax. and the virt-manger has the built-in code beautifier. which can be apply with code beautifier. You dont need to worry about the XML syntax. This built-in feature in Virt-Manager will handle it for you.
+There are two methods to modify the XML configuration of your virtual machine. You can use the command line method or the GUI method. I will recommend the GUI method in this case, since you might need to verify the XML syntax, and virt-manager has a built-in code beautifier. You don't need to worry about the XML syntax. This built-in feature in Virt-Manager will handle it for you.
 
 ### GUI Method
 
@@ -45,7 +45,7 @@ If you want to use GUI method, you have to enable the XML editor in Virt-Manager
 
 6. **Apply the Changes:**
 
-   After adding the XML code, click on the `Apply` button to save the changes. Check the XML syntax and the code are not apply correctly. If not, the code beautifier will remove the code that you added.
+   After adding the XML code, click on the `Apply` button to save the changes. Check that the XML code is applied correctly. If not, the code beautifier will remove the code that you added.
 
 
 5. **Power on Your System:**
@@ -57,7 +57,7 @@ If you want to use GUI method, you have to enable the XML editor in Virt-Manager
 
 ### Command Line Method
 
-Command line Method is the alternative method to modify the XML configuration of your virtual machine. You can use the `virsh` command to edit the XML configuration of your virtual machine.
+The command line method is the alternative method to modify the XML configuration of your virtual machine. You can use the `virsh` command to edit the XML configuration of your virtual machine.
 
 1. Identify your virtual machine first. You can do this by running the following command:
 
@@ -88,7 +88,7 @@ Command line Method is the alternative method to modify the XML configuration of
 
 4. **Save and Exit:**
 
-    After adding the XML code, save and exit the text editor. The changes will be applied to your virtual machine. You can check the code on that XML section. If correct, the code will be apply correctly. if not the code will be removed automatically.
+    After adding the XML code, save and exit the text editor. The changes will be applied to your virtual machine. You can check the code on that XML section. If correct, the code will be applied correctly. If not, the code will be removed automatically.
 
 ## References
 
