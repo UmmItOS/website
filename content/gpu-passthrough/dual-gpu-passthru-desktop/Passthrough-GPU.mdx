@@ -24,6 +24,12 @@ This script should output information about your PCI device. If it does not, it 
 
 This script provides a detailed view of IOMMU groups and their associated devices, helping you understand the connections within your system. This information is vital for configuring device passthrough in virtualization.
 
+<Callout type="warn" title="A group is passed through as a whole">
+Every device in the IOMMU group of your second GPU must be bound to `vfio-pci`, except PCI bridges. Add the IDs of those devices in the next steps too. The host cannot use them while they are bound.
+
+If the group contains something the host needs, such as a disk or network controller, stop here. Move the GPU to another PCIe slot and run the script again.
+</Callout>
+
 ## Identify IOMMU GPU IDs
 
 The output from the above command will list your GPUs. Your second GPU, the one designated for passthrough, will be included in this list. Note its PCI (Peripheral Component Interconnect) numbers, also known as **PCI IDs**. These IDs are critical for the upcoming steps.
@@ -46,9 +52,25 @@ Suppose your investigation reveals the following GPU IDs:
 
 Keep these IDs handy, as they are crucial for the next steps.
 
+### Check That the IDs Are Unique
+
+`vfio-pci` takes **every** device that has one of these IDs. Run this command for each ID:
+
+```bash title="List the devices with this ID"
+lspci -nn -d 1002:73ff
+```
+
+Each command must list only the device that you want to pass through.
+
+<Callout type="warn" title="Two GPUs of the same model">
+If the GPU of your host is listed too, do not continue with this page. Your host would lose its GPU and can start without a picture. Follow [Using identical guest and host GPUs](https://wiki.archlinux.org/title/PCI_passthrough_via_OVMF#Using_identical_guest_and_host_GPUs) on the ArchWiki instead.
+
+Different models can also share the ID of their audio device. In that case your host loses the audio output of its GPU (HDMI and DisplayPort).
+</Callout>
+
 ## Embed IDs in Your Bootloader Config
 
-Configuring GPU passthrough involves specifying which GPU to allocate to the virtual machine by using its PCI IDs. These IDs pinpoint the GPU within the system, enabling direct hardware access.
+Configuring GPU passthrough involves specifying which GPU to allocate to the virtual machine by using its PCI IDs. These IDs name the model of a device, not one specific card.
 
 Add the PCI IDs to your bootloader configuration. If you're using GRUB or another bootloader, include the following in the configuration line where you enabled virtualization:
 
