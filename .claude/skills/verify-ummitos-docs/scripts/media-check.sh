@@ -17,7 +17,7 @@ versions=$(grep -oE '"v[0-9][^"]*"' content/docs/meta.json | tr -d '"')
 pages=$({
   echo /
   echo /docs
-  curl -s --max-time 10 "$base/sitemap.xml" | grep -oE '/docs/gpu-passthrough[^<]*'
+  curl -s --max-time 10 "$base/sitemap.xml" | grep -oE '/gpu-passthrough[^<]*'
   curl -s --max-time 10 "$base/docs" | grep -oE 'href="/docs[^"#?]*"' | sed -E 's/^href="//; s/"$//'
   for v in $versions; do
     echo "/docs/$v"

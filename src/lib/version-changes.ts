@@ -76,9 +76,8 @@ let cached: VersionChanges[] | undefined;
 
 export function getVersionChanges(): VersionChanges[] {
   if (cached) return cached;
-  // The other sections, such as gpu-passthrough, have no versions to compare.
-  const versions = (JSON.parse(readFileSync(join(DOCS, 'meta.json'), 'utf8')).pages as string[]).filter(
-    (version) => (version === LATEST || /^v\d/.test(version)) && existsSync(join(DOCS, version)),
+  const versions = (JSON.parse(readFileSync(join(DOCS, 'meta.json'), 'utf8')).pages as string[]).filter((version) =>
+    existsSync(join(DOCS, version)),
   );
   cached = versions.slice(0, -1).map((version, i) => compare(version, versions[i + 1]));
   return cached;

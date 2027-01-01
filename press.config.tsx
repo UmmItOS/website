@@ -1,6 +1,6 @@
 import { getCollection } from 'astro:content';
 import { createPress, recommendedPreset } from '@fumapress/astro/config';
-import { docsSource } from './src/lib/source';
+import { sections } from './src/lib/source';
 import { AUTHOR, OG_COMMON, SITE_NAME, isFrozen, latestEquivalent, ogImageFor, searchTitle } from './src/lib/seo';
 import { getVersionChanges } from './src/lib/version-changes';
 import { markVersionChanges } from './src/lib/version-change-marks';
@@ -42,7 +42,7 @@ addEventListener('pageshow', done);}`,
     // 5. React draws the title a moment after the text. The browser scrolls by the difference, so Back missed the place, each time by more. At the foot of a page that is right, because the page was too short for the place. A second later it scrolls along again, for a phone that is turned.
     tag: 'script',
     attrs: {},
-    children: `{const version = ({ pathname }) => /^(v[0-9]|gpu-passthrough$)/.exec(pathname.split('/')[2])?.input;
+    children: `{const version = ({ pathname }) => /^\\/(docs\\/v[0-9][^/]*|gpu-passthrough)/.exec(pathname)?.[0];
 const close = () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
 document.addEventListener('astro:before-preparation', close);
 document.addEventListener('astro:before-swap', ({ from, to }) => {
@@ -144,7 +144,7 @@ const docsFooterPlugin = {
   },
 } as Plugin<any, any>;
 
-export const app = createPress(docsSource).plugins(docsFooterPlugin);
+export const app = createPress(sections).plugins(docsFooterPlugin);
 
 export default app.config({
   preset: recommendedPreset({
@@ -183,10 +183,7 @@ export default app.config({
     const slugs = seoSlugs(page.slugs);
     const title = searchTitle(page as unknown as Parameters<typeof searchTitle>[0]);
     const shared = `${title} | ${SITE_NAME}`;
-    // The seo source double-prefixes its urls with the docs base.
-    const equivalent = latestEquivalent(slugs);
-    const targetUrl = equivalent ? equivalent.url.replace(/^\/docs\/docs(?=\/|$)/, '/docs') : page.url;
-    const canonical = this.absoluteUrl(targetUrl);
+    const canonical = this.absoluteUrl((latestEquivalent(slugs) ?? page).url);
     const image = this.absoluteUrl(ogImageFor(page as unknown as Parameters<typeof ogImageFor>[0]));
     return [
       { tag: 'link', attrs: { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' } },
