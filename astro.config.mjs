@@ -20,11 +20,11 @@ const codeTheme = {
 
 export default defineConfig({
   site: 'https://docs.ummit.dev',
-  redirects: { '/docs/gpu-passthrough': '/docs/gpu-passthrough/intro' },
+  redirects: { '/gpu-passthrough': '/gpu-passthrough/intro' },
   integrations: [
     press({
       components: './src/components/mdx.tsx',
-      collections: { docs: { dir: 'content/docs' } },
+      collections: { docs: { dir: 'content/docs' }, 'gpu-passthrough': { dir: 'content/gpu-passthrough' } },
       lastModified: true,
       hastPlugins: [inlineCode],
       rehypeCodeOptions: { themes: { light: codeTheme, dark: codeTheme } },

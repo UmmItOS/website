@@ -1,24 +1,25 @@
 #!/usr/bin/env node
 // Exhaustive check of docs link integrity over the real files (no mocks).
-// P1 every internal /docs link (MDX + src) resolves to a page
+// P1 every internal /docs and /gpu-passthrough link (MDX + src) resolves to a page
 // P2 every #anchor in such a link matches a heading in the target page
-// P3 every .mdx is reachable from content/docs/meta.json (sidebar)
+// P3 every .mdx is reachable from the meta.json of its section (sidebar)
 // P4 every meta.json entry names an existing page or folder
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { slug as ghSlug } from 'github-slugger';
 
-const DOCS = 'content/docs';
+const SECTIONS = ['docs', 'gpu-passthrough'];
+const dirOf = (section) => join('content', section);
 const walk = (d) => readdirSync(d).flatMap((n) => {
   const p = join(d, n);
   return statSync(p).isDirectory() ? walk(p) : [p];
 });
 
 const pages = new Map();
-for (const f of walk(DOCS).filter((f) => f.endsWith('.mdx'))) {
-  let s = relative(DOCS, f).replace(/\.mdx$/, '').replace(/(^|\/)\([^/]+\)(?=\/|$)/g, '').replace(/^\//, '');
+for (const section of SECTIONS) for (const f of walk(dirOf(section)).filter((f) => f.endsWith('.mdx'))) {
+  let s = relative(dirOf(section), f).replace(/\.mdx$/, '').replace(/(^|\/)\([^/]+\)(?=\/|$)/g, '').replace(/^\//, '');
   s = s === 'index' ? '' : s.replace(/(^|\/)index$/, '');
-  pages.set('/docs' + (s ? '/' + s : ''), f);
+  pages.set(`/${section}` + (s ? '/' + s : ''), f);
 }
 
 const errors = [];
@@ -26,8 +27,8 @@ const errors = [];
 const anchors = (f) => new Set([...readFileSync(f, 'utf8').replace(/^(```|~~~)[\s\S]*?^\1/gm, '').matchAll(/^#{1,6}\s+(.+?)\s*$/gm)]
   .map((m) => ghSlug(m[1].replace(/[`*_]/g, ''))));
 
-const sources = [...walk(DOCS).filter((f) => f.endsWith('.mdx')), ...walk('src').filter((f) => /\.tsx?$/.test(f))];
-const re = /\]\((\/docs[^)\s]*)\)|href=["'](\/docs[^"']*)["']|href:\s*['"](\/docs[^'"]*)['"]/g;
+const sources = [...pages.values(), ...walk('src').filter((f) => /\.(tsx?|astro)$/.test(f))];
+const re = /\]\((\/(?:docs|gpu-passthrough)[^)\s]*)\)|href=["'](\/(?:docs|gpu-passthrough)[^"']*)["']|href:\s*['"](\/(?:docs|gpu-passthrough)[^'"]*)['"]/g;
 for (const f of sources) {
   for (const m of readFileSync(f, 'utf8').matchAll(re)) {
     const [path, hash] = (m[1] || m[2] || m[3]).split('#');
@@ -48,7 +49,7 @@ const meta = (dir) => {
     else errors.push(`P4 ${mf}: "${e}" is neither ${file} nor a folder`);
   }
 };
-meta(DOCS);
+for (const section of SECTIONS) meta(dirOf(section));
 for (const f of pages.values()) if (!reachable.has(f)) errors.push(`P3 ${f}: not reachable from any meta.json`);
 
 console.log(`pages=${pages.size} sources=${sources.length}`);
