@@ -3,6 +3,10 @@ title: "Setting Up Your Virtual Machine (Windows 10) – The Final Steps"
 description: "Create a Windows 10 virtual machine in virt-manager step by step: firmware, boot options, VirtIO disk, and the installation."
 ---
 
+<Callout type="info" title="You need only one installation page">
+This page is for Windows 10. For another guest, use the page for [Windows 11](/gpu-passthrough/dual-gpu-passthru-desktop/InstallOS-win11) or [GNU/Linux](/gpu-passthrough/dual-gpu-passthru-desktop/InstallOS-GNU-Linux) instead.
+</Callout>
+
 Well done! You're almost there. The last crucial steps for setting up your Windows 10 virtual machine.
 
 ## 1. Launch virt-manager and Create a New VM
@@ -208,7 +212,7 @@ You no longer need the Windows ISO file, so go ahead and remove it from `virt-ma
 
 ## 6. Add PCI Devices
 
-Back to virt-manger and your virtual machine, add your PCI devices such as GPU, GPU-Audio, and Network, and power on the VM.
+Back in virt-manager and your virtual machine, add your PCI devices such as GPU, GPU-Audio, and Network, and power on the VM.
 
 ![Add PCI Devices](./images/win10/P1.png)
 ![Add PCI Devices](./images/win10/P2.png)
@@ -245,7 +249,7 @@ To update your drivers, open Device Manager, find your PCI device, right-click, 
 4. Browse to the path where your drivers are located (typically `E:\` or the path where you stored your VirtIO drivers) and click `Next`:
    ![Select Path](./images/win10/drivers_update_3.png)
 
-You should see your GPU listed in Device Manager, indicating that it's correctly passthroughed.
+You should see your GPU listed in Device Manager, indicating that it's correctly passed through.
 
 ![GPU Passthrough](./images/win10/GPU-ok.png)
 
@@ -291,14 +295,11 @@ If not displayed, back to your VM and check that the GPU is enabled. If not enab
 
 ### 8.1 Passthrough USB and Mouse
 
-To ensure smooth mouse and keyboard input, passthrough these devices to your VM.
+To ensure smooth mouse and keyboard input, passthrough these devices to your VM. Follow [Keyboard and Mouse](/gpu-passthrough/dual-gpu-passthru-desktop/Keyboard-and-mouse).
 
 <Callout type="info">
 So that's why you might need two mice and a keyboard lol.
 </Callout>
-
-![Mouse Passthrough](./images/win10/Mouse_passthrough.png)
-![Keyboard Passthrough](./images/win10/Keyboard_passthrough.png)
 
 ### 8.2 Optimize CPU Configuration
 

@@ -1,0 +1,83 @@
+---
+title: "Keyboard and Mouse"
+description: "Control the virtual machine on its own monitor: pass through a second keyboard and mouse, or share one set with evdev."
+---
+
+The monitor on your second GPU shows the virtual machine, but your keyboard and mouse still control the host. This page works for Windows and GNU/Linux guests. Choose one of the two methods:
+
+| Method | Use it when |
+|--------|-------------|
+| [USB passthrough](#usb-passthrough) | You have a second keyboard and mouse for the virtual machine |
+| [Evdev](#evdev) | You have one set, and want to switch it between the host and the virtual machine |
+
+## USB Passthrough
+
+1. Plug in the second keyboard and mouse, and shut down the virtual machine.
+
+2. In the settings of the virtual machine, click `Add Hardware` and select `USB Host Device`.
+
+3. Select the second mouse and click `Finish`. Then do the same for the second keyboard. Both then appear in the device list:
+
+   ![Mouse Passthrough](./images/win10/Mouse_passthrough.png)
+   ![Keyboard Passthrough](./images/win10/Keyboard_passthrough.png)
+
+4. Start the virtual machine.
+
+The host cannot use these devices while the virtual machine runs. It gets them back when the virtual machine shuts down.
+
+<Callout type="warn">
+Do not select the keyboard and mouse that you use for the host. If both have the same name in the list, unplug the set of the host for a moment to see which entry stays.
+</Callout>
+
+The virtual machine does not start if one of these devices is unplugged. For a device that you connect only sometimes, use [Redirect USB Device](/gpu-passthrough/virt-manager/usb-redirect).
+
+## Evdev
+
+With evdev, one keyboard and mouse control both systems. Press the left and right `Ctrl` keys together to switch.
+
+1. Find the names of your keyboard and mouse:
+
+   ```shell
+   ls /dev/input/by-id/ | grep event
+   ```
+
+   The keyboard usually ends in `event-kbd`, and the mouse in `event-mouse`.
+
+2. If there are several names, check each one. Press keys or move the mouse while this command runs. The right device prints unreadable characters. Press `Ctrl + C` to stop:
+
+   ```shell
+   sudo cat /dev/input/by-id/KEYBOARD_NAME
+   ```
+
+3. Shut down the virtual machine, and open its configuration:
+
+   ```shell
+   sudo EDITOR=vim virsh edit vm_name
+   ```
+
+4. Add these lines inside `<devices>`, with your own device names:
+
+   ```xml
+   <input type="evdev">
+     <source dev="/dev/input/by-id/MOUSE_NAME"/>
+   </input>
+   <input type="evdev">
+     <source dev="/dev/input/by-id/KEYBOARD_NAME" grab="all" repeat="on" grabToggle="ctrl-ctrl"/>
+   </input>
+   ```
+
+5. Save the file, and start the virtual machine. The virtual machine takes the keyboard and mouse when it starts. Press both `Ctrl` keys to get them back.
+
+## The Host Does Not React Anymore
+
+If the virtual machine took the keyboard and mouse of your host, plug in another keyboard, or connect from another device with SSH. Then shut down the virtual machine:
+
+```shell
+sudo virsh shutdown vm_name
+```
+
+If the guest does not react, `sudo virsh destroy vm_name` turns it off at once, like pulling the power plug. Unsaved data in the guest is lost. After that, remove the device in the settings of the virtual machine.
+
+## Reference
+
+- [Passing keyboard/mouse via Evdev - ArchWiki](https://wiki.archlinux.org/title/PCI_passthrough_via_OVMF#Passing_keyboard/mouse_via_Evdev)

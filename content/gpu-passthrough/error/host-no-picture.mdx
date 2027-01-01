@@ -1,0 +1,67 @@
+---
+title: "The Host Has No Picture"
+description: "Get your host back when the screen stays black after you bound a GPU to vfio-pci: skip the driver once, then undo the setup."
+---
+
+After you bind a GPU to `vfio-pci`, the host can no longer use it. If the wrong GPU was bound, the host starts without a picture. Your files are safe, and you can undo the setup.
+
+## Check the Cable First
+
+The monitor of the host must be connected to the GPU that the host keeps. The outputs of the GPU for the virtual machine stay black or show a frozen picture until the virtual machine runs. This is normal.
+
+## Start the Host Without `vfio-pci`
+
+This change is for one start only.
+
+1. Restart the computer and wait for the boot menu. If it does not appear, press `Space` repeatedly for systemd-boot, or `Esc` for GRUB. The menu can also appear on the monitor of the other GPU.
+
+2. Select your system, and press `e` to edit the entry.
+
+3. Add this to the end of the kernel options. In GRUB, this is the line that starts with `linux`:
+
+   ```txt
+   module_blacklist=vfio_pci
+   ```
+
+4. Start the system. Press `Enter` in systemd-boot, or `Ctrl + X` in GRUB.
+
+The kernel now refuses to load `vfio-pci`, so the normal driver takes the GPU again.
+
+<Callout type="info">
+It is not enough to delete `vfio-pci.ids=` from this line. The IDs are also in `vfio.conf`, which is part of the initial RAM disk.
+</Callout>
+
+## Undo the Setup
+
+Without this step, the picture is gone again after the next restart.
+
+1. Remove `vfio-pci.ids=...` from your bootloader configuration. For GRUB, also regenerate the configuration:
+
+   ```shell
+   sudo grub-mkconfig -o /boot/grub/grub.cfg
+   ```
+
+2. Delete the configuration file of `vfio-pci`:
+
+   ```shell
+   sudo rm /etc/modprobe.d/vfio.conf
+   ```
+
+3. Remove `vfio_pci vfio vfio_iommu_type1` from the `MODULES=()` line in `/etc/mkinitcpio.conf`.
+
+4. Rebuild the initial RAM disk, and restart:
+
+   ```shell
+   sudo mkinitcpio -P
+   sudo reboot
+   ```
+
+## If You Cannot Edit the Boot Entry
+
+Start the computer from the Arch Linux ISO. Mount your system, [enter it with `arch-chroot`](https://wiki.archlinux.org/title/Chroot#Using_arch-chroot), and follow [Undo the Setup](#undo-the-setup).
+
+## Before You Try Again
+
+- Both GPUs can have the same PCI ID. [Check that the IDs are unique](/gpu-passthrough/dual-gpu-passthru-desktop/Passthrough-GPU#check-that-the-ids-are-unique).
+- The IDs can belong to the wrong GPU. Compare them with the output of `lspci -nn`.
+- The IOMMU group can contain a device that the host needs. Run the [script for IOMMU groups](/gpu-passthrough/dual-gpu-passthru-desktop/Passthrough-GPU#explore-iommu-grouping) again.

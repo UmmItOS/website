@@ -3,7 +3,7 @@ title: "Fake Motherboard Information"
 description: "Add motherboard information to the XML of a virtual machine so that GPU drivers install in the guest without error messages."
 ---
 
-When using a virtual machine, the system may display error messages related to missing drivers. These errors can be attributed to the absence of motherboard information in the system. The lack of this information can lead to driver-related issues, such as the system not recognizing the GPU or CPU. Therefore, it's essential to add fake motherboard information to the system to resolve these errors. and ensure that the drivers function correctly.
+When using a virtual machine, the system may display error messages related to missing drivers. These errors can be attributed to the absence of motherboard information in the system. The lack of this information can lead to driver-related issues, such as the system not recognizing the GPU or CPU. Therefore, it's essential to add fake motherboard information to the system to resolve these errors and ensure that the drivers function correctly.
 
 Moreover, it's essential to note that even if your GPU is successfully passed through, your VM can only access the GPU and CPU on your system since there is no motherboard present. To resolve this driver-related issue, the solution involves adding fake motherboard information to the system.
 
@@ -15,13 +15,13 @@ After applying the motherboard configuration outlined below and reinstalling the
 
 ### Why Not Ignore the Error?
 
-While you can still install the drivers without addressing the error, doing so may lead to a lack of certain features. Typically, let use AMD drivers as an example. The Full installation of AMD should include the recording and overlay features. However, if you ignore the error, these features will not be available.
+While you can still install the drivers without addressing the error, doing so may lead to a lack of certain features. Let's use AMD drivers as an example. The full installation of AMD should include the recording and overlay features. However, if you ignore the error, these features will not be available.
 
 ![force-open](./images/fake-motherboard-add/force-open.png)
 
 ## Prerequisites
 
-Before proceeding, make sure you have enable XML editing by (`virt-manger` -> `Edit` -> `Enable XML editing`)
+Before proceeding, make sure you have enabled XML editing (`virt-manager` -> `Edit` -> `Enable XML editing`)
 
 ![xml-editing](./images/fake-motherboard-add/xml-editing.png)
 

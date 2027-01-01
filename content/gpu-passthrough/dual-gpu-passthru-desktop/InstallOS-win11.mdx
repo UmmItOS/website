@@ -3,6 +3,10 @@ title: "Setting Up Your Virtual Machine (Windows 11) – The Final Steps"
 description: "Create a Windows 11 virtual machine on QEMU/KVM step by step: TPM, Secure Boot firmware, VirtIO drivers, and the installation."
 ---
 
+<Callout type="info" title="You need only one installation page">
+This page is for Windows 11. For another guest, use the page for [Windows 10](/gpu-passthrough/dual-gpu-passthru-desktop/InstallOS-win10) or [GNU/Linux](/gpu-passthrough/dual-gpu-passthru-desktop/InstallOS-GNU-Linux) instead.
+</Callout>
+
 This guide will walk you through the steps needed to set up a Windows 11 virtual machine on QEMU/KVM. It includes installing necessary packages, configuring the virtual machine, and handling installation steps.
 
 ## 1. Installing Required Packages
@@ -213,7 +217,7 @@ The system will automatically reboot after executing this command.
 
 ## 5. Post-Installation Configuration
 
-Now just install the window in the normal way. Don't worry too much about it being different.
+Now just install Windows in the normal way. Don't worry too much about it being different.
 
 ### 5.1 Power Off the System
 
@@ -344,6 +348,10 @@ Locate your GPU under the `Display adapters` section, right-click it, and select
 To ensure your GPU functions correctly, you need to install the appropriate drivers, since it's Windows LOL.
 
 Visit your GPU manufacturer's website (AMD, Nvidia, or Intel) to download the latest drivers for your GPU.
+
+### 7.3 Passing Through the Keyboard and Mouse
+
+To control the VM on its own monitor, give it a keyboard and a mouse. Follow [Keyboard and Mouse](/gpu-passthrough/dual-gpu-passthru-desktop/Keyboard-and-mouse).
 
 ## You're All Set!
 

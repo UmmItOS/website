@@ -3,7 +3,7 @@ title: "Share Directory Between GNU/Linux Guest and GNU/Linux Host"
 description: "Share a directory between a GNU/Linux host and a GNU/Linux guest with virt-manager and virtio-9p, and mount it at boot."
 ---
 
-This section will guide you on how to share a directory between a GNU/Linux guest and a GNU/Linux host using virt-manager. Enable the smoothly file sharing between the host and guest virtual machines. So you don't need to trubleshoot the network connection or install additional software to share files between the host and guest virtual machines. like cloud storage, lan sharing or bluetooth sharing.
+This section will guide you on how to share a directory between a GNU/Linux guest and a GNU/Linux host using virt-manager. This enables smooth file sharing between the host and guest virtual machines, so you don't need to troubleshoot the network connection or install additional software to share files between the host and guest virtual machines, like cloud storage, LAN sharing or bluetooth sharing.
 
 ## Prerequisites
 
@@ -17,7 +17,7 @@ Before proceeding, you should already have a virtual machine set up. This guide 
 4. Configure the following options:
     - `Driver`: Select `virtio-9p.`
     - `Source path`: Choose the directory containing the files you want to share.
-    - `Target path`: This is the mount point you can name as you prefer. you also need to enter this name in vm.
+    - `Target path`: This is the mount point you can name as you prefer. You also need to enter this name in the VM.
 5. Once you've configured these settings, click `Finish` to add the new hardware.
 
 ![example](./images/share-directory-gnulinux/example-share.png)

@@ -3,6 +3,10 @@ title: "Setting Up Your Virtual Machine (GNU/Linux) – The Final Steps"
 description: "Create a GNU/Linux virtual machine in virt-manager step by step: the ISO, RAM and CPU, storage, UEFI firmware, and boot options."
 ---
 
+<Callout type="info" title="You need only one installation page">
+This page is for GNU/Linux. For another guest, use the page for [Windows 11](/gpu-passthrough/dual-gpu-passthru-desktop/InstallOS-win11) or [Windows 10](/gpu-passthrough/dual-gpu-passthru-desktop/InstallOS-win10) instead.
+</Callout>
+
 Setting up passthrough on GNU/Linux is a breeze. You won't need extra drivers like VirtIO because GNU/Linux has what you need built right in. This makes the setup smoother and simpler.
 
 ## 1. Important Considerations
@@ -147,6 +151,10 @@ For the best visual experience, adjust your monitor settings:
 ![Ramfb](./images/GNU-Linux/ramfb.png)
 
 Now, your monitor should display the VM's output on the secondary input.
+
+## 8. Passing Through the Keyboard and Mouse
+
+To control the VM on its own monitor, give it a keyboard and a mouse. Follow [Keyboard and Mouse](/gpu-passthrough/dual-gpu-passthru-desktop/Keyboard-and-mouse).
 
 ## You're All Set!
 

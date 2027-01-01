@@ -3,7 +3,7 @@ title: "NAT Connection Issue"
 description: "Fix a virtual machine without an IP address or internet access under NAT, often caused by a VPN on the host."
 ---
 
-Are you unsure why Network Address Translation (NAT) isn't functioning as expected? the IP ADDRESS of your VM system  isn't being displayed. And cannot access the internet or communicate with other devices on the local network. This guide will help you troubleshoot and resolve NAT issues in Virt-Manager.
+Are you unsure why Network Address Translation (NAT) isn't functioning as expected? The IP address of your VM system isn't being displayed, and it cannot access the internet or communicate with other devices on the local network. This guide will help you troubleshoot and resolve NAT issues in Virt-Manager.
 
 ## Understanding NAT in Virt-Manager
 
@@ -13,11 +13,11 @@ Network Address Translation (NAT) is a common networking technique used in virtu
 
 If NAT is not working in Virt-Manager, several factors could be causing the issue. Here are some common reasons why NAT might not function as expected:
 
-### VPN Cause NAT Issue
+### VPN Causes NAT Issue
    
 One of the common reasons why NAT might not work in Virt-Manager is VPN usage. When you are using a VPN on your host system, it can alter network settings and disrupt NAT functionality within Virt-Manager.
 
-To resolve this issue, you can adjust your VPN settings to allow `local networking sharing`. This option available in many VPN clients, let VM to be visible on the local network, enabling local networking sharing will you allow your VM to communicate with other devices on the same LAN.
+To resolve this issue, you can adjust your VPN settings to allow `local networking sharing`. This option is available in many VPN clients and lets the VM be visible on the local network. Enabling local network sharing will allow your VM to communicate with other devices on the same LAN.
 
 ![VPN](./images/nat-Local-network-share/local-network-sharing.png)
 
@@ -25,7 +25,7 @@ Also, you can try to reconnect your VPN client as it may resolve the issue.
 
 ### TL;DR
 
-ensure that you can use local network sharing and that you are not being blocked by any program's default settings. Afterthat restart your system (VM) should be working. (As shown in the image below):
+Ensure that you can use local network sharing and that you are not being blocked by any program's default settings. After that, restart your system (VM), and it should be working. (As shown in the image below):
 
 ![done](./images/nat-Local-network-share/done-nat.png)
 
