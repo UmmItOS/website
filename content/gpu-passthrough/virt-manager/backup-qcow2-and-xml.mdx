@@ -1,64 +1,80 @@
 ---
 title: "Backup and Restoration QCOW2 and XML Configuration"
-description: "Back up and restore a virt-manager virtual machine: its XML configuration and its qcow2 disk image."
+description: "Back up and restore a virt-manager virtual machine: its XML configuration, disk image, UEFI variables and TPM state."
 ---
 
-This guide will walk you through the process of backing up and restoring your virt-manager virtual machines, virsh provides a simple way to backup and restore virtual machines. This is useful for safeguarding your virtual machines against unexpected issues and ensuring that you can recover them quickly when needed.
+A virtual machine is more than its disk image. This page backs up the four parts of a virt-manager virtual machine, and restores them.
 
-## Backup XML Configuration
+In the commands, replace `vm_name` with the name of your virtual machine, and `backup_location` with your backup directory.
 
-1. Locate the XML configuration files of your virtual machines. These files contain all the essential configuration details.
+## Before You Start
 
-   ```shell
-   /etc/libvirt/qemu/
-   ```
-
-2. Identify the name of the virtual machine you want to back up. You can use the following command to list all available virtual machines:
+1. Find the name of the virtual machine:
 
    ```shell
    sudo virsh list --all
    ```
 
-3. Dump the XML configuration of your chosen virtual machine into a new XML file:
+2. Shut down the virtual machine from inside the guest. The list must show it as `shut off`.
+
+<Callout type="warn">
+Do not copy or restore files while the virtual machine is running. The copy of the disk image can be damaged.
+</Callout>
+
+## Backup
+
+1. Save the XML configuration:
 
    ```shell
-   sudo virsh dumpxml vm_name > vm_name.xml
+   sudo virsh dumpxml --inactive --security-info vm_name > backup_location/vm_name.xml
    ```
 
-   Replace `vm_name` with the actual name of your virtual machine.
+   This file includes the SPICE or VNC password, if you set one.
 
-## Backup qcow2 Disk Image
-
-1. Locate the qcow2 disk image files of your virtual machines. These files contain the actual system files.
+2. Find the disk images of the virtual machine, and copy each `.qcow2` file:
 
    ```shell
-   /var/lib/libvirt/images/
-   ```
-
-2. Copy the qcow2 disk image file of your chosen virtual machine to your backup location:
-
-   ```shell
+   sudo virsh domblklist vm_name
    sudo cp /var/lib/libvirt/images/vm_name.qcow2 backup_location/
    ```
 
-   Replace `vm_name` with the name of your virtual machine and `backup_location` with the desired backup directory.
-
-## Restore Backup
-
-1. Move the backed-up qcow2 disk image file to the original directory:
+3. If the virtual machine uses UEFI, copy its UEFI variables. The first command shows the path of the file:
 
    ```shell
-   sudo mv backup_location/vm_name.qcow2 /var/lib/libvirt/images/
+   sudo virsh dumpxml vm_name | grep nvram
+   sudo cp /var/lib/libvirt/qemu/nvram/vm_name_VARS.fd backup_location/
    ```
 
-2. Move the backed-up XML configuration file to the original directory:
+4. If the virtual machine has a TPM, as Windows 11 does, copy its TPM state. The directory has the UUID of the virtual machine as its name:
 
    ```shell
-   sudo mv backup_location/vm_name.xml /etc/libvirt/qemu/
+   sudo virsh domuuid vm_name
+   sudo cp -a /var/lib/libvirt/swtpm/UUID backup_location/
    ```
 
-3. Define the virtual machine using the restored XML configuration file, This will register the virtual machine with libvirt, making it available on virt-manager, and then start the virt-manager application will show the restored virtual machine.
+   Without the TPM state, Windows asks for the recovery key if the disk is encrypted with BitLocker.
+
+## Restore
+
+Use `cp` and not `mv`, so that you keep your backup. If your files were in other directories, copy them back to those directories.
+
+1. Copy the disk image back:
 
    ```shell
-   sudo virsh define --file /etc/libvirt/qemu/vm_name.xml
+   sudo cp backup_location/vm_name.qcow2 /var/lib/libvirt/images/
    ```
+
+2. Copy the UEFI variables and the TPM state back, if you have them:
+
+   ```shell
+   sudo cp backup_location/vm_name_VARS.fd /var/lib/libvirt/qemu/nvram/
+   sudo cp -a backup_location/UUID /var/lib/libvirt/swtpm/
+   ```
+
+3. Register the virtual machine with libvirt:
+
+   ```shell
+   sudo virsh define backup_location/vm_name.xml
+   ```
+
+The virtual machine is now in virt-manager.
