@@ -1,0 +1,56 @@
+---
+title: Post-install
+description: "Tune UmmItOS after the first login with post-install.sh: pick what to set up, such as the monitor mode, or just show the current settings."
+---
+
+## Post-install
+
+After the installer finishes and you reboot, `post-install.sh` is an optional tuning pass for your user (monitor mode and similar). Run it from a terminal **inside the desktop**, in the folder you cloned UmmItOS into.
+
+The `--help` option shows what it can do:
+
+```shell
+./post-install.sh --help
+```
+
+```text
+Usage: post-install.sh [command]
+
+Tunes UmmItOS after the first login and shows what is set.
+
+Commands:
+  --start-config   Pick what to tune, step by step.
+  --settings       Show the current settings, change nothing.
+  --help           Show this help.
+```
+
+For the `--start-config` option you can see the following:
+
+```shell
+./post-install.sh --start-config
+```
+
+It opens a checklist with four steps. Tick the ones you want and press Enter:
+
+- **Monitor mode** matches the monitor line in `hyprland.lua` to your screen.
+- **Screenshot folder** sets where screenshots are saved.
+- **Input method** sets up fcitx5 for Chinese input.
+- **Pentest tools** adds the BlackArch repository and installs its `blackarch-officials` set of about 190 tools. It is off by default.
+
+The **Input method** step installs the UmmItOS fcitx5 popup theme and profile, with a bigger popup font, into `~/.config/fcitx5` and `~/.local/share/fcitx5/themes/ummitos`. It needs `fcitx5-table-extra` (`paru -S fcitx5-table-extra`) and restarts fcitx5 if it is running.
+
+import { Shot } from '@/components/shot';
+
+<Shot
+  src="/docs-post-install.png"
+  alt="The post-install.sh --start-config screen"
+  caption="post-install.sh --start-config: choose what to tune. The picture is from an older version and shows two of the four steps."
+/>
+
+For the `--settings` option you can see the following:
+
+```shell
+./post-install.sh --settings
+```
+
+It shows the monitor line and the screenshot folder from your config files, and changes nothing.
