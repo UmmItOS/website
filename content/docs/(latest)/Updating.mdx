@@ -3,7 +3,7 @@ title: Staying Updated
 description: "Update Arch packages and UmmItOS together from Settings, the bar or Super+Shift+Return, keep your config edits, clean caches and check your install."
 ---
 
-<Callout type="warn">On v1.14.1 or older, [run one command first](#to-v1144). The older updater cannot put a new release on your desktop.</Callout>
+<Callout type="warn">On v1.14.1 or older, [run one command first](#to-v1150). The older updater cannot put a new release on your desktop.</Callout>
 
 <Callout type="info">The updater is still in beta. The goal is an updater you can rely on, and each release tries to make updating easier. If an update goes wrong, please [report it](https://github.com/UmmItOS/UmmItOS/issues).</Callout>
 
@@ -11,22 +11,35 @@ description: "Update Arch packages and UmmItOS together from Settings, the bar o
 
 The installer copies its files from a clone of the repository, usually `~/UmmItOS`, into your home folder. An update moves the clone to the newest release, then updates the copies. Start it from any of these:
 
-- **Update now**, on the **Update** page in Settings
+- **Update all**, on the **Update** page in Settings
 - the update button on the bar
 - `Super + Shift + Return`
 
-All three open [the same updater](#the-upgrade-tui), which updates your packages and UmmItOS. A notice also reminds you when the last full upgrade was 7 or more days ago.
+All three open [the same updater](#the-upgrade-tui), which updates your packages and UmmItOS. To update UmmItOS without the packages, press **Update now** on the **UmmItOS** card of the same page. A notice also reminds you when the last full upgrade was 7 or more days ago.
 
-The **UmmItOS** step of the updater does this:
+The **UmmItOS** step of the updater, and **Update now**, do this:
 
-1. It moves the clone to the newest release, never to `master`, a release candidate or an older version. A clone that is already ahead of the newest release stays where it is, and the updater copies what it holds.
+1. It moves the clone to the newest release, never to a release candidate. A clone that is already ahead of the newest release stays where it is, and the updater copies what it holds. You can change this with [Version to follow](#version-to-follow).
 2. It offers the packages that the release added.
 3. It replaces the shell and restarts it. If the new shell does not start, the old one comes back.
 4. It updates `~/script` and the config files.
 
 If the screen is locked, the update waits until you unlock it. If an update is cut off, for example by a power cut, run the updater again and it finishes the job. If the updater cannot download the old config versions it compares your files with, it stops before it changes your shell, scripts or config files.
 
-If an update stops with `flock: failed to execute`, an updater older than v1.14.4 left a clone that was only partly downloaded. [Run one command](#to-v1144) to finish it.
+If an update stops with `flock: failed to execute`, an updater older than v1.14.4 left a clone that was only partly downloaded. [Run one command](#to-v1150) to finish it.
+
+### Version to follow
+
+**Version to follow**, on the **Update** page in Settings, sets which version an update installs:
+
+| Choice | What you get |
+|--------|--------------|
+| **Latest release** | Only finished, tested releases. This is the default. |
+| **master** | Every change as soon as it is merged, before it is tested as a release. Things can break. |
+
+The choice installs nothing by itself. Press **Update now** on the **UmmItOS** card to install it. Updates from the bar and the terminal follow the same choice.
+
+To go back from `master`, pick **Latest release** and press **Update now**. The clone then returns to the newest release. If it has commits or edits of your own that do not fit, the updater says so and changes nothing.
 
 ### What happens to your files
 
@@ -49,7 +62,7 @@ The updater does not touch the login screen or the input method. To update those
 
 Three Settings pages handle upkeep without typing commands:
 
-- **Update**: shows your UmmItOS version. **Check** looks for package updates and a newer release, and **Update now** opens the updater. **Open** shows the clone in the file manager.
+- **Update**: shows your UmmItOS version. **Check all** looks for package updates and a newer UmmItOS, and **Update all** opens the updater. The **UmmItOS** card has its own button: **Check** looks for a newer UmmItOS only, and becomes **Update now** when there is another version to install. **Open** shows the clone in the file manager. [Version to follow](#version-to-follow) is on this page too.
 - **Packages**: lists the installer packages that are missing on your system and installs them in one click.
 - **Cache**: empties package, build and download caches (see [Cleaning caches](#cleaning-caches)).
 
@@ -128,12 +141,12 @@ It makes two repairs:
 
 ## Moving an existing install to a new release
 
-### To v1.14.4
+### To v1.15.0
 
 On v1.14.1 or older, or if an update stops with `flock: failed to execute`, run this once. If your clone is not in `~/UmmItOS`, change the path at the end.
 
 ```shell
-bash <(curl -fsSL https://raw.githubusercontent.com/UmmItOS/UmmItOS/v1.14.4/script/misc/release.sh) update ~/UmmItOS
+bash <(curl -fsSL https://raw.githubusercontent.com/UmmItOS/UmmItOS/v1.15.0/script/misc/release.sh) update ~/UmmItOS
 ```
 
 It brings the shell, the scripts and the config files up to date from any older version, so the manual steps that earlier releases needed for them are gone. On this first run the updater has no record of what was installed, so a config file you deleted comes back.
@@ -197,17 +210,13 @@ Restart the shell once (it starts automatically at login afterwards):
 ~/script/misc/restart-shell.sh
 ```
 
-The script stops the running shell, waits until it is gone, then starts one and waits until it answers. It never leaves two shells running, and it refuses while the screen is locked.
+The script stops the running shell, waits until it is gone, then starts one and waits until it answers. If Quickshell crashes while it stops and starts itself again, the script keeps that shell. It never leaves two shells running, and it refuses while the screen is locked.
 
 <Callout type="warn">Never start a second `qs -c ummitos` while one is running. It takes the first one down.</Callout>
 
 The updater works the same for a linked shell, with two differences. The files in `~/script` become links to the clone. If the new shell does not start, the updater prints the command that goes back to the old one.
 
-To follow `master` instead of the releases, use a clone made with the command above, and pull it yourself. The clone from a fresh install is on a release, not on a branch, so `git pull` does not work there.
-
-```shell
-cd ~/UmmItOS && git pull --ff-only
-```
+To follow `master` instead of the releases, set [Version to follow](#version-to-follow).
 
 <Callout type="warn">Do **not** link `~/.config/hypr`. It holds your own values, such as the monitor layout, and the updater merges those only in a copy. After a `git pull` or branch switch, the running shell can stay on the old code; if it doesn't reload, run the restart command above.</Callout>
 

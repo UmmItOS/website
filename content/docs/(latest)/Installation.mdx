@@ -41,13 +41,13 @@ For full disk encryption including `/boot`, run this instead and choose **2) Ful
 bash <(curl -fsSL https://raw.githubusercontent.com/UmmItOS/UmmItOS/master/install/archinstall/install.sh)
 ```
 
-It is UEFI only. It shows step counts and progress, and wipes the disk you pick, after you retype its name to confirm. GRUB asks for the passphrase at boot, and the initramfs asks again.
+It is UEFI only. It shows step counts and progress, and wipes the disk you pick, after you retype its name to confirm. Before it wipes the disk, it asks how long unlocking the disk should take, in milliseconds. A longer time makes the passphrase harder to guess, and every boot slower. GRUB can need several times as long as you set. Press Enter to keep 2000. GRUB asks for the passphrase at boot, and the initramfs asks again.
 
-Either way, at the first boot `ummitos-first-boot` clones UmmItOS into `~/UmmItOS`, runs `install-menu.sh` unattended, then reboots. The `--config-url` command installs the newest release. `install.sh` installs the newest commit on `master`, which can be ahead of the release. The progress of the first boot streams to tty1. `install.sh` carries over the Wi-Fi network from the install session. After the `--config-url` command, press `Ctrl + Alt + F2` at the first boot, log in, and connect to Wi-Fi with `nmtui`. If it fails, a notice above the login prompt points to the log at `/var/log/ummitos-first-boot.log`, and `sudo systemctl start ummitos-first-boot` tries again.
+Either way, at the first boot `ummitos-first-boot` clones UmmItOS into `~/UmmItOS`, runs `install-menu.sh` unattended, then reboots. Both commands install the newest release. The progress of the first boot streams to tty1. `install.sh` carries over the Wi-Fi network from the install session. After the `--config-url` command, press `Ctrl + Alt + F2` at the first boot, log in, and connect to Wi-Fi with `nmtui`. If it fails, a notice above the login prompt points to the log at `/var/log/ummitos-first-boot.log`, and `sudo systemctl start ummitos-first-boot` tries again.
 
 ## Install
 
-On an existing Arch install, clone the repository with its submodules, then run the installer:
+On an existing Arch install, clone the repository with its submodules, then run the installer. This gets the newest commit on `master`, which can be ahead of the newest release:
 
 ```shell
 git clone --recursive https://github.com/UmmItOS/UmmItOS.git
@@ -65,7 +65,7 @@ cd UmmItOS
 6. **Dotfiles**: copies the configs into `~/.config`, copies the Neovim config (NvChad) and downloads its plugins once, so the first `nvim` launch needs no download, and copies `brave-flags.conf` for hardware video encoding. It asks before it replaces an existing file.
 7. **Login screen**: installs `greetd` with the UmmItOS login screen and, if you agree, makes it the login manager in place of GDM, sddm, ly, or another login manager. The old one stays installed, so you can go back. If `greetd` cannot be enabled, the installer tries to enable the old one again.
 
-<Callout type="info">The repository also has `setup.sh`. It offers to install `git` and `paru` if they are missing, makes a shallow clone of the repository with its submodules, then offers to run `install-menu.sh`.</Callout>
+<Callout type="info">The repository also has `setup.sh`. It offers to install `git` and `paru` if they are missing, makes a shallow clone of the newest release with its submodules, then offers to run `install-menu.sh`.</Callout>
 
 When the last step finishes, a results screen shows how each one went. **Reboot** to start the new desktop.
 
