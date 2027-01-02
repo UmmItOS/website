@@ -2,15 +2,17 @@ import { getCollection } from 'astro:content';
 import { createPress, recommendedPreset } from '@fumapress/astro/config';
 import { sections } from './src/lib/source';
 import { AUTHOR, OG_COMMON, SITE_NAME, isFrozen, latestEquivalent, ogImageFor, searchTitle } from './src/lib/seo';
+import { ICON_LINKS } from './src/lib/icons';
 import { getVersionChanges } from './src/lib/version-changes';
 import { markVersionChanges } from './src/lib/version-change-marks';
 import { PRODUCTION_GA_LOADER } from './src/lib/analytics';
 import { SEARCH_KEYS } from './src/lib/search-keys';
 import type { HeadTag, Plugin } from '@fumapress/core';
 
+const ICON_TAGS: HeadTag[] = ICON_LINKS.map((attrs) => ({ tag: 'link', attrs }));
+
 const FONT_LINKS: HeadTag[] = [
-  { tag: 'link', attrs: { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' } },
-  { tag: 'link', attrs: { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' } },
+  ...ICON_TAGS,
   { tag: 'link', attrs: { rel: 'preconnect', href: 'https://fonts.googleapis.com' } },
   {
     tag: 'link',
@@ -186,8 +188,7 @@ export default app.config({
     const canonical = this.absoluteUrl((latestEquivalent(slugs) ?? page).url);
     const image = this.absoluteUrl(ogImageFor(page as unknown as Parameters<typeof ogImageFor>[0]));
     return [
-      { tag: 'link', attrs: { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' } },
-      { tag: 'link', attrs: { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' } },
+      ...ICON_TAGS,
       { tag: 'title', children: shared },
       { tag: 'meta', attrs: { property: 'og:title', content: shared } },
       { tag: 'meta', attrs: { name: 'twitter:title', content: shared } },
