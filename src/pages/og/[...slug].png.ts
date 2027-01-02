@@ -3,21 +3,18 @@ import { createElement } from 'react';
 import type { APIRoute } from 'astro';
 import { render } from 'takumi-js';
 import { OgCard, ogFonts } from '@/lib/og-card';
-import { newsCard, cardFor, homeCard, isFrozen, latestEquivalent, NEWS_DESCRIPTION, type Card } from '@/lib/seo';
+import { newsCard, cardFor, homeCard, isFrozen, NEWS_DESCRIPTION, type Card } from '@/lib/seo';
 import { source } from '@/lib/source';
 
 export const prerender = true;
 
-// Frozen pages share the latest page's card, as ogImageFor did; unknown slugs are never generated.
+// Frozen pages link to the latest page's card (ogImageFor), so they get none of their own.
 export async function getStaticPaths() {
   const paths = [{ params: { slug: 'home' }, props: { card: homeCard() } }];
   for (const page of source.getPages()) {
     const slugs = page.slugs[0] === 'docs' ? page.slugs.slice(1) : page.slugs;
-    const target = isFrozen(slugs) ? latestEquivalent(page.slugs) : page;
-    paths.push({
-      params: { slug: slugs.length ? slugs.join('/') : 'index' },
-      props: { card: target ? cardFor(target) : homeCard() },
-    });
+    if (isFrozen(slugs)) continue;
+    paths.push({ params: { slug: slugs.join('/') || 'index' }, props: { card: cardFor(page) } });
   }
   paths.push({ params: { slug: 'news' }, props: { card: newsCard('News', NEWS_DESCRIPTION) } });
   for (const { id, data } of await getCollection('news')) {

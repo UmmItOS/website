@@ -7,6 +7,8 @@
   "redirects": [
     { "source": "/blog", "destination": "/news", "permanent": true },
     { "source": "/blog/:slug", "destination": "/news/:slug", "permanent": true },
-    { "source": "/docs/gpu-passthrough/:path*", "destination": "/gpu-passthrough/:path*", "permanent": true }
+    { "source": "/docs/gpu-passthrough/:path*", "destination": "/gpu-passthrough/:path*", "permanent": true },
+    { "source": "/og/:version(v\\d+\\.\\d+\\.\\d+).png", "destination": "/og/index.png", "permanent": true },
+    { "source": "/og/:version(v\\d+\\.\\d+\\.\\d+)/:path*", "destination": "/og/:path*", "permanent": true }
   ]
 }
