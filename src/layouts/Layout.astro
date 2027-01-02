@@ -4,6 +4,7 @@ import SiteFooter from '@/components/SiteFooter.astro';
 import { HomeSearch } from '@/components/home-search';
 import { PRODUCTION_GA_LOADER } from '@/lib/analytics';
 import { SEARCH_KEYS } from '@/lib/search-keys';
+import { ICON_LINKS } from '@/lib/icons';
 import { OG_COMMON, SITE_URL } from '@/lib/seo';
 
 interface Props {
@@ -42,8 +43,7 @@ const ogImageUrl = ogImage ? new URL(ogImage, siteUrl).href : undefined;
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
     <meta name="application-name" content="UmmItOS" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    {ICON_LINKS.map((icon) => <link {...icon} />)}
     {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
     <meta property="og:site_name" content={OG_COMMON.siteName} />
     <meta property="og:locale" content={OG_COMMON.locale} />
