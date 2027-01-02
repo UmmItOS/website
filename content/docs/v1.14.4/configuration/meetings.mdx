@@ -1,0 +1,31 @@
+---
+title: Meetings and windows
+description: "Video calls and screen sharing on UmmItOS: which windows float, the hidden share banner, Brave's picture-in-picture, and one window per workspace."
+---
+
+UmmItOS keeps video calls and screen sharing working under Hyprland. A new install gets all of this, and [an update](/docs/v1.14.4/Updating) brings it to an existing one.
+
+## What is set up for you
+
+- **Floating windows**: Proton VPN, Zoom and its toolbar, browser picture-in-picture, and the Google Meet window float. Hyprland no longer draws a border bigger than the window.
+- **The sharing banner**: the "is sharing your screen" bar moves to a hidden workspace, and the share keeps running. To stop sharing, use **Stop sharing** in the Google Meet tab.
+- **Screen sharing**: the portal keeps its permission, so a share does not ask again, and the frame rate is capped at 30. See [Security](/docs/v1.14.4/Security#screen-sharing).
+- **Hardware video in Brave**: a flag file turns on hardware video encoding. Check it at `brave://gpu`, where **Video Encode** should read `Hardware accelerated`.
+
+Some things no config file can set, such as Brave's picture-in-picture settings and Google Meet's resolution. The repository's guide, [`DOCS/MEETINGS.md`](https://github.com/UmmItOS/UmmItOS/blob/v1.12.0/DOCS/MEETINGS.md), has these steps and the troubleshooting commands.
+
+## One window per workspace
+
+**Settings → Misc → One window per workspace** gives every new window a workspace of its own. It is on by default since v1.14.0. When it is off, a workspace keeps at most two tiled windows, and a third one moves to an empty workspace.
+
+It takes effect with the next window you open. If your `windowrules.lua` is too old for it, the switch does nothing and Settings says so.
+
+## If your window rules are old
+
+The updater brings `~/.config/hypr` up to date and merges your edits (see [Staying Updated](/docs/v1.14.4/Updating#what-happens-to-your-files)). If your edits to `windowrules.lua` do not fit the new version, it leaves the file alone. Then merge the two by hand:
+
+1. Back up `~/.config/hypr/hyprland/windowrules.lua`.
+2. Run the `diff` command for that file from `~/.local/state/ummitos/kept`, and copy the new rules into your file.
+3. Run `hyprctl reload && hyprctl configerrors`.
+
+The new rules only move windows opened after the reload.
